@@ -4601,132 +4601,344 @@ async function openMatchContacts(match) {
 
 
 async function importTeams() {
-  const current =
-    getCurrentTournament();
-  
+  const current = getCurrentTournament();
+
   if (!current?.id) {
-    showAlert(
-      "No tournament is currently selected."
-    );
+    showAlert("No tournament is currently selected.");
     return;
   }
-  
-  const token =
-    getToken();
-  
+
+  const token = getToken();
+
   if (!token) {
-    showAlert(
-      "You must be logged in."
-    );
+    showAlert("You must be logged in.");
     return;
   }
-  
+
   showLoader();
-  
+
   try {
-    const res =
-      await apiRequest(
-        `${API}/tournaments/importable`,
-        {
-          method: "GET",
-          headers: {
-            Authorization: token
-          }
-        },
-        () =>
-        importTeams()
-      );
-    
+    const res = await apiRequest(
+      `${API}/tournaments/importable`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: token
+        }
+      },
+      () => importTeams()
+    );
+
     if (!res) {
+      throw new Error("No response from server.");
+    }
+
+    const result = await res.json();
+
+    if (!res.ok || !result.success) {
       throw new Error(
-        "No response from server."
+        result.message || "Failed to load tournaments."
       );
     }
-    
-    const result =
-      await res.json();
-    
-    if (
-      !res.ok ||
-      !result.success
-    ) {
-      throw new Error(
-        result.message ||
-        "Failed to load tournaments."
-      );
-    }
-    
-    const tournaments =
-      (result.tournaments || [])
-      .filter(
-        t =>
-        String(t.id) !==
-        String(current.id)
-      );
-    
+
+    const tournaments = (result.tournaments || [])
+      .filter(t => String(t.id) !== String(current.id));
+
     if (!tournaments.length) {
-      throw new Error(
-        "No tournaments available."
-      );
+      throw new Error("No tournaments available.");
     }
-    
-    const html =
-      tournaments
-      .map(
-        t => `
-            <button
-              type="button"
-              class="list-item-btn"
-              data-import-tournament="${t.id}"
-            >
-              ${t.name}
-            </button>
-          `
-      )
-      .join("");
-    
+
+    const html = tournaments.map(t => {
+      const season =
+        t.season ||
+        t.volume ||
+        t.season_name ||
+        "";
+
+      return `
+        <button
+          type="button"
+          class="list-item-btn"
+          data-import-tournament="${t.id}"
+        >
+          <span class="import-tournament-name">
+            ${t.name || "Untitled Tournament"}
+          </span>
+
+          <small class="import-tournament-season">
+            ${season}
+          </small>
+        </button>
+      `;
+    }).join("");
+
     hideLoader();
-    
-    openListModal(
-      "Import Teams From",
-      html
-    );
-    
+
+    openListModal("Import Teams From", html);
+
   } catch (err) {
-    console.error(
-      "[importTeams]",
-      err
-    );
-    
+    console.error("[importTeams]", err);
+
     showAlert(
-      err.message ||
-      "Failed to load tournaments."
+      err.message || "Failed to load tournaments."
     );
-    
+
     hideLoader();
   }
 }
 
-document.addEventListener(
-  "click",
-  function(e) {
-    const btn =
-      e.target.closest(
-        ".list-item-btn[data-import-tournament]"
-      );
-    
-    if (!btn) {
-      return;
-    }
-    
-    const sourceId =
-      btn.dataset.importTournament;
-    
-    importAllTeamsFromTournament(
-      sourceId
-    );
+document.addEventListener("click", function(e) {
+  const btn = e.target.closest(
+    ".list-item-btn[data-import-tournament]"
+  );
+  
+  if (!btn) return;
+  
+  const sourceId = btn.dataset.importTournament;
+  
+  showImportablePlayers(sourceId);
+});
+
+
+async function showImportablePlayers(sourceId) {
+  const current = getCurrentTournament();
+
+  if (!current?.id) {
+    showAlert("No tournament is currently selected.");
+    return;
   }
-);
+
+  showLoader();
+
+  try {
+    const tournament = await getTournament(sourceId);
+
+    if (!tournament) {
+      throw new Error("Source tournament not found.");
+    }
+
+    const players = (
+      tournament.tournament_players || []
+    ).filter(player =>
+      player.status === "accepted"
+    );
+
+    if (!players.length) {
+      throw new Error(
+        "This tournament has no accepted registered players."
+      );
+    }
+
+    const existingTeamIds = new Set(
+      (current.tournament_players || []).map(
+        player => String(player.team_id)
+      )
+    );
+
+    const availablePlayers = players.filter(
+      player =>
+        !existingTeamIds.has(String(player.team_id))
+    );
+
+    if (!availablePlayers.length) {
+      throw new Error(
+        "All registered teams are already in this tournament."
+      );
+    }
+
+    const html = `
+      <div class="import-player-selection">
+        <div class="import-selection-header">
+          <div>
+            <strong>${tournament.name || "Tournament"}</strong>
+            <small>${tournament.season || ""}</small>
+          </div>
+
+          <label>
+            <input
+              type="checkbox"
+              id="selectAllImportPlayers"
+              checked
+            >
+            Select all
+          </label>
+        </div>
+
+        <div class="import-player-list">
+          ${availablePlayers.map(player => `
+            <label class="import-player-item">
+              <input
+                type="checkbox"
+                class="import-player-checkbox"
+                value="${player.team_id}"
+                checked
+              >
+
+              <img
+                src="${player.team_logo || ""}"
+                alt=""
+                onerror="this.style.display='none'"
+              >
+
+              <span>
+                <strong>${player.team_name || "Unnamed Team"}</strong>
+                <small>${player.username || "Unknown Player"}</small>
+              </span>
+            </label>
+          `).join("")}
+        </div>
+
+        <div class="import-selection-footer">
+          <span>${availablePlayers.length} available teams</span>
+
+          <button
+            type="button"
+            id="confirmImportSelectedPlayers"
+            class="primary-btn"
+          >
+            Import Selected
+          </button>
+        </div>
+      </div>
+    `;
+
+    hideLoader();
+
+    openListModal("Select Teams to Import", html);
+
+    const selectAll = document.getElementById(
+      "selectAllImportPlayers"
+    );
+
+    const checkboxes = document.querySelectorAll(
+      ".import-player-checkbox"
+    );
+
+    selectAll.addEventListener("change", function() {
+      checkboxes.forEach(checkbox => {
+        checkbox.checked = selectAll.checked;
+      });
+    });
+
+    checkboxes.forEach(checkbox => {
+      checkbox.addEventListener("change", function() {
+        selectAll.checked = [...checkboxes].every(
+          item => item.checked
+        );
+      });
+    });
+
+    document.getElementById(
+      "confirmImportSelectedPlayers"
+    ).onclick = function() {
+      const selectedTeamIds = [
+        ...checkboxes
+      ]
+        .filter(checkbox => checkbox.checked)
+        .map(checkbox => checkbox.value);
+
+      if (!selectedTeamIds.length) {
+        showAlert("Select at least one team to import.");
+        return;
+      }
+
+      importSelectedTeams(
+        sourceId,
+        selectedTeamIds
+      );
+    };
+
+  } catch (err) {
+    console.error("[showImportablePlayers]", err);
+
+    showAlert(
+      err.message || "Failed to load registered players."
+    );
+  } finally {
+    hideLoader();
+  }
+}
+
+
+async function importSelectedTeams(sourceId, teamIds) {
+  const current = getCurrentTournament();
+
+  if (!current?.id) {
+    showAlert("No tournament is currently selected.");
+    return;
+  }
+
+  const token = getToken();
+
+  if (!token) {
+    showAlert("You must be logged in.");
+    return;
+  }
+
+  showLoader();
+
+  try {
+    const res = await apiRequest(
+      `${API}/tournaments/${encodeURIComponent(current.id)}/import-teams`,
+      {
+        method: "POST",
+        headers: {
+          Authorization: token,
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+          source_tournament_id: sourceId,
+          team_ids: teamIds
+        })
+      },
+      () => importSelectedTeams(sourceId, teamIds)
+    );
+
+    if (!res) {
+      throw new Error("No response from server.");
+    }
+
+    const result = await res.json();
+
+    if (!res.ok || !result.success) {
+      throw new Error(
+        result.message || "Failed to import teams."
+      );
+    }
+
+    current.tournament_players = result.players || [];
+
+    tableCache = null;
+    cachedTournamentId = null;
+
+    if (current.format === "league") {
+      await rebuildTableFromMatches();
+    } else {
+      await renderFullBracket();
+    }
+
+    if (typeof renderTeams === "function") {
+      renderTeams();
+    }
+
+    closeListModal();
+
+    showActionModal(
+      result.message || "Selected teams imported successfully.",
+      "success"
+    );
+
+  } catch (err) {
+    console.error("[importSelectedTeams]", err);
+
+    showAlert(
+      err.message || "Failed to import teams."
+    );
+  } finally {
+    hideLoader();
+  }
+}
+
 
 async function importAllTeamsFromTournament(
   sourceId

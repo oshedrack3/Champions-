@@ -206,44 +206,23 @@ function renderEmptyFixtures(
   `;
 }
 
-function formatMatchDay(
-  value
-) {
-  if (!value) {
-    return "Vs";
-  }
-  const date =
-    new Date(value);
-  if (
-    isNaN(date.getTime())
-  ) {
-    return "";
-  }
-  const weekday =
-    date.toLocaleDateString(
-      "en-GB",
-      {
-        weekday: "short"
-      }
-    );
-  const day =
-    date.getDate();
-  const monthYear =
-    date
-    .toLocaleDateString(
-      "en-GB",
-      {
-        month: "long",
-        year: "numeric"
-      }
-    )
-    .replace(
-      " ",
-      ", "
-    );
-  return `${weekday} ${day}<br>${monthYear}`;
+function formatMatchDay(dateString) {
+  if (!dateString) return "Schedule not set";
+  
+  const date = new Date(dateString);
+  
+  if (Number.isNaN(date.getTime())) return "Schedule not set";
+  
+  return new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Africa/Lagos",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true
+  }).format(date);
 }
-
 
 
 function renderEmptyFixtures(container, search) {
@@ -267,21 +246,6 @@ function renderEmptyFixtures(container, search) {
   `;
 }
 
-function formatMatchDay(value) {
-  if (!value) return "Vs";
-  
-  const date = new Date(value);
-  if (isNaN(date.getTime())) return "";
-  
-  const weekday = date.toLocaleDateString("en-GB", { weekday: "short" }); // Mon
-  const day = date.getDate(); // 13
-  
-  const monthYear = date.toLocaleDateString("en-GB", {
-    month: "long",
-    year: "numeric"
-  }).replace(" ", ", ");
-  return `${weekday} ${day}<br>${monthYear}`;
-}
 
 
 function formatRecordedTime(value) {

@@ -2463,3 +2463,342 @@
 .share-options button:active {
   background: #f8fafc;
 }
+
+
+.bracket-third-place-card {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 64px;
+  min-width: 64px;
+  height: 42px;
+  min-height: 42px;
+  gap: 4px;
+  padding: 3px;
+}
+
+.bracket-third-place-card .bracket-mini-team {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: center;
+  width: 25px;
+  height: 27px;
+  flex: 0 0 25px;
+}
+
+.bracket-third-place-card .bracket-mini-logo {
+  width: 23px;
+  height: 23px;
+  flex: 0 0 23px;
+}
+
+.bracket-third-place-card .fixture-team-logo {
+  width: 23px;
+  height: 23px;
+  object-fit: contain;
+}
+
+.bracket-third-place-container {
+  grid-column: 2;
+  grid-row: 2;
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+  min-width: 0;
+  padding-top: 20px;
+  box-sizing: border-box;
+}
+
+.bracket-third-place-section {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  gap: 8px;
+}
+
+.bracket-third-place-card {
+  margin: 0 auto;
+}
+
+
+
+
+
+#scheduleMatchModal {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483647 !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.65);
+  visibility: visible;
+  opacity: 1;
+  box-sizing: border-box;
+  overflow-y: auto;
+  pointer-events: auto !important;
+  isolation: isolate;
+}
+
+#scheduleMatchModal[hidden] {
+  display: none !important;
+}
+
+#scheduleMatchModal .schedule-match-modal {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 420px;
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 22px;
+  margin: auto;
+  background: var(--card-bg, #fff);
+  color: var(--text-color, #222);
+  border-radius: 16px;
+  box-sizing: border-box;
+  pointer-events: auto !important;
+}
+
+#scheduleMatchModal .schedule-match-modal *,
+#scheduleMatchModal .schedule-match-modal *::before,
+#scheduleMatchModal .schedule-match-modal *::after {
+  box-sizing: border-box;
+}
+
+#scheduleMatchModal button,
+#scheduleMatchModal input,
+#scheduleMatchModal label {
+  pointer-events: auto !important;
+  touch-action: manipulation;
+}
+
+#scheduleMatchModal .modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+#scheduleMatchModal .modal-header h3 {
+  margin: 0;
+  min-width: 0;
+}
+
+#scheduleMatchModal .schedule-match-close {
+  flex: 0 0 auto;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-size: 26px;
+  cursor: pointer;
+}
+
+#scheduleMatchModal .schedule-match-info {
+  padding: 14px;
+  margin-bottom: 20px;
+  border-radius: 10px;
+  background: rgba(128, 128, 128, 0.1);
+  text-align: center;
+}
+
+#scheduleMatchModal #scheduleMatchRound {
+  font-size: 12px;
+  font-weight: 700;
+  opacity: 0.7;
+}
+
+#scheduleMatchModal .schedule-match-teams {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  min-width: 0;
+}
+
+#scheduleMatchModal .schedule-match-teams strong {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+#scheduleMatchModal .schedule-match-teams span {
+  flex: 0 0 auto;
+  font-size: 12px;
+  opacity: 0.6;
+}
+
+#scheduleMatchModal #scheduleMatchForm {
+  width: 100%;
+  min-width: 0;
+}
+
+#scheduleMatchModal #scheduleMatchForm .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin-bottom: 16px;
+}
+
+#scheduleMatchModal #scheduleMatchForm label {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+#scheduleMatchModal #scheduleMatchForm input {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #ccc;
+  border-radius: 9px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  box-sizing: border-box;
+  -webkit-appearance: none;
+  appearance: none;
+}
+
+#scheduleMatchModal .schedule-match-actions {
+  display: flex;
+  gap: 10px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 22px;
+}
+
+#scheduleMatchModal .schedule-match-actions button {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px;
+  border: none;
+  border-radius: 9px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#scheduleMatchModal .schedule-match-cancel {
+  background: #e5e7eb;
+  color: #222;
+}
+
+#scheduleMatchModal .schedule-match-submit {
+  background: #2563eb;
+  color: #fff;
+}
+
+#scheduleMatchModal .schedule-match-submit:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+@media (max-width: 360px) {
+  #scheduleMatchModal .schedule-match-modal {
+    padding: 16px;
+  }
+
+  #scheduleMatchModal .schedule-match-actions {
+    gap: 8px;
+  }
+
+  #scheduleMatchModal .schedule-match-actions button {
+    padding: 9px 6px;
+    font-size: 13px;
+  }
+}
+
+
+
+.import-player-selection {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.import-selection-header,
+.import-selection-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.import-selection-header > div,
+.import-player-item span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.import-selection-header small,
+.import-player-item small {
+  color: var(--text-secondary, #888);
+  font-size: 8px;
+}
+
+.import-selection-header label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-size: 10px;
+}
+
+.import-player-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  max-height: 350px;
+  overflow-y: auto;
+}
+
+.import-player-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--border-color, #ddd);
+  border-radius: 10px;
+  cursor: pointer;
+}
+
+.import-player-item img {
+  width: 42px;
+  height: 42px;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.import-player-item span {
+  flex: 1;
+  min-width: 0;
+}
+
+.import-player-item strong {
+  overflow-wrap: anywhere;
+}
+
+.import-selection-footer {
+  padding-top: 10px;
+  border-top: 1px solid var(--border-color, #ddd);
+}
+
+.import-selection-footer button {
+  padding: 10px 16px;
+ background: #2365eb;
+ color: #fff;
+}

@@ -4013,40 +4013,34 @@ function splitBracketRound(round) {
   };
 }
 
+
 function createBracketLayout() {
-  const layout =
-    document.createElement("div");
-  
-  layout.className =
-    "full-bracket-layout";
-  
-  const left =
-    document.createElement("div");
-  
-  left.className =
-    "bracket-side bracket-left";
-  
-  const center =
-    document.createElement("div");
-  
-  center.className =
-    "bracket-center";
-  
-  const right =
-    document.createElement("div");
-  
-  right.className =
-    "bracket-side bracket-right";
-  
+  const layout = document.createElement("div");
+  layout.className = "full-bracket-layout";
+
+  const left = document.createElement("div");
+  left.className = "bracket-side bracket-left";
+
+  const center = document.createElement("div");
+  center.className = "bracket-center";
+
+  const right = document.createElement("div");
+  right.className = "bracket-side bracket-right";
+
+  const thirdPlace = document.createElement("div");
+  thirdPlace.className = "bracket-third-place-container";
+
   layout.appendChild(left);
   layout.appendChild(center);
   layout.appendChild(right);
-  
+  layout.appendChild(thirdPlace);
+
   return {
     layout,
     left,
     center,
-    right
+    right,
+    thirdPlace
   };
 }
 
@@ -4873,107 +4867,161 @@ window.addEventListener(
 );
 
 
+
+
 async function renderFullBracket() {
-  const tournament =
-    getCurrentTournament();
+  const tournament = getCurrentTournament();
   if (!tournament) return;
-  const container =
-    getBracketContainer();
+
+  const container = getBracketContainer();
   if (!container) return;
-  const teamListContainer =
-    document.getElementById(
-      "bracketTeamLists"
-    );
+
+  const teamListContainer = document.getElementById("bracketTeamLists");
+
   try {
     showLoader();
-    await loadTournamentFixtures(
-      tournament.id
+
+    await loadTournamentFixtures(tournament.id);
+
+    const knockoutMatches = fixtures.filter(
+      match =>
+        match.match_type === "knockout" ||
+        match.match_type === "third_place"
     );
-    const knockoutMatches =
-      fixtures.filter(
-        match =>
-        match.match_type ===
-        "knockout" ||
-        match.match_type ===
-        "third_place"
-      );
-    const groupMatches =
-      fixtures.filter(
-        match =>
-        match.match_type ===
-        "group"
-      );
-    tournament.knockoutMatches =
-      knockoutMatches;
-    if (!knockoutMatches.length) {
-      if (
-        !groupMatches.length
-      ) {
+
+    const thirdPlaceMatches = knockoutMatches.filter(
+      match => match.match_type === "third_place"
+    );
+
+    const mainKnockoutMatches = knockoutMatches.filter(
+      match => match.match_type === "knockout"
+    );
+
+    const groupMatches = fixtures.filter(
+      match => match.match_type === "group"
+    );
+
+    tournament.knockoutMatches = mainKnockoutMatches;
+
+    if (!mainKnockoutMatches.length) {
+      if (!groupMatches.length) {
         container.innerHTML = "";
+
         if (teamListContainer) {
-          teamListContainer.style.display =
-            "";
-          await renderTeams(
-            "bracketTeamLists"
-          );
+          teamListContainer.style.display = "";
+          await renderTeams("bracketTeamLists");
         }
+
         return;
       }
+
       if (teamListContainer) {
-        teamListContainer.innerHTML =
-          "";
-        teamListContainer.style.display =
-          "none";
+        teamListContainer.innerHTML = "";
+        teamListContainer.style.display = "none";
       }
-      renderBracketEmptyState(
-        container
-      );
+
+      renderBracketEmptyState(container);
       return;
     }
+
     if (teamListContainer) {
-      teamListContainer.innerHTML =
-        "";
-      teamListContainer.style.display =
-        "none";
+      teamListContainer.innerHTML = "";
+      teamListContainer.style.display = "none";
     }
-    const rounds =
-      getBracketRounds(
-        tournament
-      );
+
+    const rounds = getBracketRounds(tournament);
+
     if (!rounds.length) {
-      renderBracketEmptyState(
-        container
-      );
+      renderBracketEmptyState(container);
       return;
     }
+
     container.innerHTML = "";
+
     const {
       layout,
       left,
       center,
-      right
-    } =
-    createBracketLayout();
-    container.appendChild(
-      layout
-    );
-    renderBracketSide(
-      left,
-      rounds,
-      tournament,
-      "left"
-    );
-    renderBracketFinal(
-      center,
-      rounds,
-      tournament
-    );
-    renderBracketSide(
       right,
-      rounds,
-      tournament,
-      "right"
-    );
+      thirdPlace
+    } = createBracketLayout();
+
+    container.appendChild(layout);
+
+    renderBracketSide(left, rounds, tournament, "left");
+    renderBracketFinal(center, rounds, tournament);
+    renderBracketSide(right, rounds, tournament, "right");
+
+    if (thirdPlaceMatches.length) {
+      const section = document.createElement("div");
+      section.className = "bracket-third-place-section";
+
+      const title = document.createElement("h4");
+      title.className = "round-title";
+      title.textContent = "THIRD PLACE";
+
+      section.appendChild(title);
+
+      thirdPlaceMatches.forEach(match => {
+        const card = document.createElement("button");
+        card.type = "button";
+        card.className = "bracket-mini-card bracket-third-place-card";
+
+        const homeName = getBracketTeamName(match.home_team);
+        const awayName = getBracketTeamName(match.away_team);
+
+        const homeTeam = document.createElement("div");
+        homeTeam.className = "bracket-mini-team";
+
+        const homePlaceholder = document.createElement("div");
+        homePlaceholder.className = "bracket-mini-logo";
+        homePlaceholder.textContent =
+          homeName !== "TBD" ? homeName.charAt(0).toUpperCase() : "?";
+
+        homeTeam.appendChild(homePlaceholder);
+
+        const awayTeam = document.createElement("div");
+        awayTeam.className = "bracket-mini-team";
+
+        const awayPlaceholder = document.createElement("div");
+        awayPlaceholder.className = "bracket-mini-logo";
+        awayPlaceholder.textContent =
+          awayName !== "TBD" ? awayName.charAt(0).toUpperCase() : "?";
+
+        awayTeam.appendChild(awayPlaceholder);
+
+        card.appendChild(homeTeam);
+        card.appendChild(awayTeam);
+
+        loadBracketTeamLogo(
+          card,
+          match.homeLogo || tournament.teamLogos?.[homeName],
+          homeName,
+          ".bracket-mini-team:nth-child(1)"
+        );
+
+        loadBracketTeamLogo(
+          card,
+          match.awayLogo || tournament.teamLogos?.[awayName],
+          awayName,
+          ".bracket-mini-team:nth-child(2)"
+        );
+
+        card.onclick = () => {
+  openBracketMatchModal({
+    tournament,
+    roundName: "Third Place",
+    leg1: null,
+    leg2: null,
+    match
+  });
+};
+        section.appendChild(card);
+      });
+
+      thirdPlace.appendChild(section);
+    }
+
     requestAnimationFrame(() => {
       renderFinalConnections(
         layout,
@@ -4983,28 +5031,25 @@ async function renderFullBracket() {
         rounds
       );
     });
+
   } catch (err) {
-    console.error(
-      "[renderFullBracket]",
-      err
-    );
-    renderBracketEmptyState(
-      container
-    );
+    console.error("[renderFullBracket]", err);
+
+    renderBracketEmptyState(container);
+
     if (teamListContainer) {
-      teamListContainer.innerHTML =
-        "";
-      teamListContainer.style.display =
-        "none";
+      teamListContainer.innerHTML = "";
+      teamListContainer.style.display = "none";
     }
+
     showAlert(
-      err.message ||
-      "Failed to load knockout bracket."
+      err.message || "Failed to load knockout bracket."
     );
   } finally {
     hideLoader();
   }
 }
+
 
 
 

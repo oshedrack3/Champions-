@@ -1554,19 +1554,21 @@ input[type="file"] {
 }
 
 .list-item-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
   width: 100%;
-  padding: 12px;
-  
-  border: 1px solid rgba(88, 166, 255, .3);
-  border-radius: 10px;
-  
-  background: #0d1117;
-  color: #58a6ff;
-  
-  text-align: left;
 }
 
+.import-tournament-name {
+  font-weight: 600;
+}
 
+.import-tournament-season {
+  font-size: 12px;
+  opacity: 0.7;
+}
 
 
 
@@ -2954,3 +2956,5 @@ input[type="file"] {
     grid-column: 1 / -1;
   }
 }
+
+

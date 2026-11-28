@@ -2788,6 +2788,203 @@ function getUniqueTeamShortNames(teams) {
   return result;
 }
 
+function openScheduleMatchModal(tournament, match) {
+  const user = getCurrentUser();
+  
+  if (
+    APP_MODE === "view" ||
+    user?.role !== "admin" ||
+    !tournament ||
+    !match ||
+    match.played === true ||
+    Number(match.played) === 1
+  ) {
+    return;
+  }
+  
+  const modal = document.getElementById("scheduleMatchModal");
+  
+  if (!modal) return;
+  
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Lagos",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date());
+  
+  const existingSchedule = String(
+    match.scheduledAt || match.scheduled_at || ""
+  );
+  
+  const existingDate = existingSchedule.match(
+    /^\d{4}-\d{2}-\d{2}/
+  )?.[0];
+  
+  const existingTime = existingSchedule.match(
+    /T(\d{2}:\d{2})/
+  )?.[1];
+  
+  modal.querySelector("#scheduleMatchRound").textContent =
+    match.round || "Match";
+  
+  modal.querySelector("#scheduleMatchHome").textContent =
+    match.home || "Home";
+  
+  modal.querySelector("#scheduleMatchAway").textContent =
+    match.away || "Away";
+  
+  const dateInput = modal.querySelector("#scheduleMatchDate");
+  const timeInput = modal.querySelector("#scheduleMatchTime");
+  const submitButton = modal.querySelector(".schedule-match-submit");
+  
+  dateInput.min = today;
+  dateInput.value =
+    existingDate && existingDate >= today ? existingDate : today;
+  
+  timeInput.value = existingTime || "20:30";
+  
+  submitButton.disabled = false;
+  submitButton.textContent = "Save Schedule";
+  
+  modal.dataset.tournamentId = tournament.id;
+  modal.dataset.matchId = match.id;
+  
+  modal.querySelector(".schedule-match-close").onclick = () => {
+    modal.hidden = true;
+  };
+  
+  modal.querySelector(".schedule-match-cancel").onclick = () => {
+    modal.hidden = true;
+  };
+  
+  modal.onclick = event => {
+    if (event.target === modal) {
+      modal.hidden = true;
+    }
+  };
+  
+  modal.hidden = false;
+}
+
+async function submitScheduleMatch() {
+  const modal = document.getElementById("scheduleMatchModal");
+  
+  const tournamentId = modal.dataset.tournamentId;
+  const matchId = modal.dataset.matchId;
+  
+  const date = modal.querySelector("#scheduleMatchDate").value;
+  const time = modal.querySelector("#scheduleMatchTime").value;
+  
+  const submitButton = modal.querySelector(".schedule-match-submit");
+  
+  if (submitButton.disabled) return;
+  
+  if (!date || !time) {
+    showAlert("Please select a date and kickoff time.");
+    return;
+  }
+  
+  const today = new Intl.DateTimeFormat("en-CA", {
+    timeZone: "Africa/Lagos",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).format(new Date());
+  
+  if (date < today) {
+    showAlert("Match date cannot be in the past.");
+    return;
+  }
+  
+  submitButton.disabled = true;
+  submitButton.textContent = "Saving...";
+  
+  const success = await scheduleMatch(
+    tournamentId,
+    matchId,
+    date,
+    time
+  );
+  
+  if (success) {
+    modal.hidden = true;
+    
+    showActionModal(
+      "Match scheduled successfully.",
+      "success"
+    );
+    
+    await renderFixtures();
+  } else {
+    submitButton.disabled = false;
+    submitButton.textContent = "Save Schedule";
+  }
+}
+async function scheduleMatch(
+  tournamentId,
+  matchId,
+  date,
+  time
+) {
+  const token = getToken();
+  
+  if (!token) {
+    showAlert("You are not logged in.");
+    return false;
+  }
+  
+  showLoader();
+  
+  try {
+    const res = await apiRequest(
+      `${API}/tournaments/${encodeURIComponent(tournamentId)}/matches/schedule`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: token
+        },
+        body: JSON.stringify({
+          matchId,
+          date,
+          time
+        })
+      },
+      () => scheduleMatch(
+        tournamentId,
+        matchId,
+        date,
+        time
+      )
+    );
+    
+    if (!res) return false;
+    
+    const result = await res.json();
+    
+    if (!res.ok || !result.success) {
+      throw new Error(
+        result.message || "Failed to schedule match."
+      );
+    }
+    
+    return true;
+    
+  } catch (err) {
+    console.error("[scheduleMatch]", err);
+    
+    showAlert(
+      err.message || "Failed to schedule match."
+    );
+    
+    return false;
+    
+  } finally {
+    hideLoader();
+  }
+}
+
 
 
 function createFixtureCard(tournament, match) {
@@ -2978,6 +3175,7 @@ function createFixtureCard(tournament, match) {
       }
 
       <div class="fixture-details-actions">
+  
         ${
           actionLabel
             ? `
@@ -2987,7 +3185,15 @@ function createFixtureCard(tournament, match) {
             `
             : ""
         }
-
+    ${
+      isAdmin && !played ?
+        `
+      <button type="button" class="fixture-schedule-btn">
+        📅 Schedule
+      </button>
+    ` :
+        ""
+    }
         ${
           isAdmin && !played
             ? `
@@ -3056,6 +3262,15 @@ function createFixtureCard(tournament, match) {
       openLiveInviteModal(match);
     };
   }
+  
+  const scheduleBtn = div.querySelector(".fixture-schedule-btn");
+
+if (scheduleBtn) {
+  scheduleBtn.onclick = event => {
+    event.stopPropagation();
+    openScheduleMatchModal(tournament, match);
+  };
+}
   
   const contactBtn = div.querySelector(".fixture-contact-btn");
   
@@ -3409,10 +3624,19 @@ function getVisibleMatches(search = "") {
     );
   }
   
-  if (!selected || selected.type === "knockout") {
-    return [];
-  }
-  
+  if (!selected) {
+  return [];
+}
+
+if (selected.type === "knockout") {
+  return matches.filter(match =>
+    match.match_type === "third_place" ||
+    (
+      match.match_type === "knockout" &&
+      !String(match.round || "").toLowerCase().includes("playoff")
+    )
+  );
+}  
   return matches.filter(match => {
     const type = String(match.match_type || "").toLowerCase();
     
