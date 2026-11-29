@@ -4882,6 +4882,7 @@ async function renderFullBracket() {
     showLoader();
 
     await loadTournamentFixtures(tournament.id);
+    
 
     const knockoutMatches = fixtures.filter(
       match =>
@@ -4967,9 +4968,8 @@ async function renderFullBracket() {
         card.type = "button";
         card.className = "bracket-mini-card bracket-third-place-card";
 
-        const homeName = getBracketTeamName(match.home_team);
-        const awayName = getBracketTeamName(match.away_team);
-
+        const homeName = match.home || "TBD";
+const awayName = match.away || "TBD";
         const homeTeam = document.createElement("div");
         homeTeam.className = "bracket-mini-team";
 
@@ -4994,19 +4994,18 @@ async function renderFullBracket() {
         card.appendChild(awayTeam);
 
         loadBracketTeamLogo(
-          card,
-          match.homeLogo || tournament.teamLogos?.[homeName],
-          homeName,
-          ".bracket-mini-team:nth-child(1)"
-        );
+  card,
+  match.homeLogo,
+  homeName,
+  ".bracket-mini-team:nth-child(1)"
+);
 
-        loadBracketTeamLogo(
-          card,
-          match.awayLogo || tournament.teamLogos?.[awayName],
-          awayName,
-          ".bracket-mini-team:nth-child(2)"
-        );
-
+loadBracketTeamLogo(
+  card,
+  match.awayLogo,
+  awayName,
+  ".bracket-mini-team:nth-child(2)"
+);
         card.onclick = () => {
   openBracketMatchModal({
     tournament,
