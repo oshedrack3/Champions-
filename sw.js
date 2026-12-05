@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = "galatico-app-v1";
+const CACHE_VERSION = "galatico-app-v1.1";
 const APP_SHELL = [
   "/index.html",
   "/manifest.json",
@@ -51,6 +51,7 @@ self.addEventListener("activate", (event) => {
   })());
 });
 
+
 self.addEventListener("fetch", (event) => {
   const request = event.request;
 
@@ -63,12 +64,41 @@ self.addEventListener("fetch", (event) => {
   if (request.mode === "navigate") {
     event.respondWith((async () => {
       const cache = await caches.open(CACHE_VERSION);
-
       const cached = await cache.match("/index.html");
 
-      if (cached) return cached;
+      if (cached && cached.status === 200) {
+        const headers = new Headers(cached.headers);
+        headers.delete("location");
 
-      return fetch(request);
+        return new Response(cached.body, {
+          status: 200,
+          statusText: "OK",
+          headers
+        });
+      }
+
+      try {
+        const response = await fetch(request);
+
+        if (!response.ok) return response;
+
+        const headers = new Headers(response.headers);
+        headers.delete("location");
+
+        return new Response(response.body, {
+          status: 200,
+          statusText: "OK",
+          headers
+        });
+
+      } catch (error) {
+        return new Response("Galatico is currently offline.", {
+          status: 503,
+          headers: {
+            "Content-Type": "text/plain"
+          }
+        });
+      }
     })());
 
     return;
@@ -82,7 +112,6 @@ self.addEventListener("fetch", (event) => {
 
   event.respondWith((async () => {
     const cache = await caches.open(CACHE_VERSION);
-
     const cached = await cache.match(request);
 
     if (cached) return cached;
@@ -90,17 +119,19 @@ self.addEventListener("fetch", (event) => {
     try {
       const response = await fetch(request);
 
-      if (response.ok) {
+      if (response.ok && !response.redirected) {
         await cache.put(request, response.clone());
       }
 
       return response;
+
     } catch (error) {
       console.error("[SW] Asset unavailable:", url.pathname);
       throw error;
     }
   })());
 });
+
 
 self.addEventListener("push", (event) => {
   event.waitUntil((async () => {
