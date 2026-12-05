@@ -93,8 +93,7 @@ function saveSession(token, user) {
 }
 
 function clearSession() {
-  localStorage.removeItem("token");
-  localStorage.removeItem("user");
+  localStorage.removeItem("session");
   
   APP_MODE = "view";
   
@@ -102,7 +101,6 @@ function clearSession() {
   currentReviewMatch = null;
   currentReviewSubmission = null;
 }
-
 async function createGuestSession() {
   const res = await fetch(`${API}/auth/guest`, {
     method: "POST",
@@ -123,12 +121,16 @@ async function createGuestSession() {
   
   return true;
 }
+
 async function verifySession() {
-  const token = getToken();
-  
+  const session = getSession();
+  const token = session?.token;
+
+  window.APP_OFFLINE_MODE = false;
+
   if (!token) {
     APP_MODE = "view";
-    
+
     try {
       return await createGuestSession();
     } catch (err) {
@@ -136,7 +138,7 @@ async function verifySession() {
       return false;
     }
   }
-  
+
   try {
     const res = await fetch(`${API}/auth/verify`, {
       method: "POST",
@@ -145,29 +147,40 @@ async function verifySession() {
       },
       body: JSON.stringify({ token })
     });
-    
+
     const result = await res.json();
-    
+
     if (!res.ok || !result.success) {
       clearSession();
       return await createGuestSession();
     }
-    
+
     saveSession(token, result.user);
-    
+
     switchAppMode();
-    
+
     if (result.user.role === "player") {
       if (typeof hideAdminTools === "function") {
         hideAdminTools();
       }
     }
-    
+
     return true;
-    
+
   } catch (err) {
-    console.error("Session verification failed:", err);
-    return false;
+    console.warn("[Auth] Server verification unavailable:", err.message);
+
+    if (!session?.user) {
+      return false;
+    }
+
+    window.APP_OFFLINE_MODE = true;
+
+    console.log("[Auth] Using previously stored session.");
+
+    switchAppMode();
+
+    return true;
   }
 }
 

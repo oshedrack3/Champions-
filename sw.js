@@ -1,5 +1,5 @@
 
-const CACHE_VERSION = "galatico-app-v1.1";
+const CACHE_VERSION = "galatico-app-v1.2";
 const APP_SHELL = [
   "/index.html",
   "/manifest.json",
