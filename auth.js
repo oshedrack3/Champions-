@@ -146,17 +146,50 @@ async function login(login, password) {
   }
 }
 
+
+
 async function registerSW() {
   if (!("serviceWorker" in navigator)) {
-    console.error("Service workers are not supported on this device.");
+    console.error("Service Workers are not supported.");
     return null;
   }
+
+  const hadController = !!navigator.serviceWorker.controller;
+
+  if (hadController) {
+    navigator.serviceWorker.addEventListener(
+      "controllerchange",
+      () => {
+        window.location.reload();
+      },
+      { once: true }
+    );
+  }
+
   try {
-    const reg = await navigator.serviceWorker.register("/sw.js");
-    console.log("Service Worker registered:", reg);
+    const reg = await navigator.serviceWorker.register("/sw.js", {
+      scope: "/",
+      updateViaCache: "none"
+    });
+
+    console.log("[SW] Registered:", reg.scope);
+
+    reg.addEventListener("updatefound", () => {
+      const worker = reg.installing;
+
+      if (!worker) return;
+
+      worker.addEventListener("statechange", () => {
+        console.log("[SW] Update state:", worker.state);
+      });
+    });
+
+    await reg.update();
+
     return reg;
+
   } catch (error) {
-    console.error("Service Worker registration failed:", error);
+    console.error("[SW] Registration failed:", error);
     return null;
   }
 }
