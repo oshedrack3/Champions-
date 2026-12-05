@@ -4959,7 +4959,7 @@ async function renderFullBracket() {
 
       const title = document.createElement("h4");
       title.className = "round-title";
-      title.textContent = "THIRD PLACE";
+      title.textContent = "3rd Place";
 
       section.appendChild(title);
 
@@ -4992,6 +4992,22 @@ const awayName = match.away || "TBD";
 
         card.appendChild(homeTeam);
         card.appendChild(awayTeam);
+        const loserTeamId = getKnockoutLoserTeamId(
+  null,
+  null,
+  match,
+  false
+);
+
+if (loserTeamId) {
+  if (match.home_team_id === loserTeamId) {
+    homeTeam.classList.add("is-loser");
+  }
+  
+  if (match.away_team_id === loserTeamId) {
+    awayTeam.classList.add("is-loser");
+  }
+}
 
         loadBracketTeamLogo(
   card,
