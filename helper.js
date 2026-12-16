@@ -834,9 +834,7 @@ function closeAddTeam() {
 
 function deleteTeamInfo() {
   closeMenu();
-  showAlert("Swap to the left on  the team you want to delete or edit");
-  
-  toggleView("team");
+  return;
 }
 
 

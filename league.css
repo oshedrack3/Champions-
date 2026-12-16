@@ -102,6 +102,7 @@
   border-radius: 4px;
   background: #fff;
 }
+
 .competition-season-info {
   display: flex;
   align-items: center;
@@ -126,11 +127,11 @@
   border: 1px solid #16A34A;
 }
 
-#competitionSeasonStatus.upcoming
-{
+#competitionSeasonStatus.upcoming {
   color: #BE185D;
   border: 1px solid #BE185D;
 }
+
 #competitionSeasonStatus.scheduled {
   color: #2365eb;
   border: 1px solid #2365eb;
@@ -140,6 +141,7 @@
   color: #475569;
   border: 1px solid #475569;
 }
+
 .competition-page-navigation {
   width: 100%;
   display: flex;
@@ -185,6 +187,7 @@
   border-radius: 3px 3px 0 0;
   background: #2563eb;
 }
+
 .competition-season-selector {
   display: flex;
   align-items: center;
@@ -1266,7 +1269,7 @@
   position: sticky;
   top: 108px;
   gap: 7px;
- justify-content: center; 
+  justify-content: center;
   overflow-x: auto;
   white-space: nowrap;
   padding: 0 0 12px;
@@ -1514,6 +1517,7 @@
   text-transform: uppercase;
   letter-spacing: 0.5px;
 }
+
 .fixture-group-header {
   width: 100%;
   display: flex;
@@ -1681,7 +1685,7 @@
   .bracket-match-modal {
     padding: 10px;
   }
-
+  
   .bracket-match-modal-content {
     max-height: 88dvh;
   }
@@ -1877,6 +1881,7 @@
   font-weight: 700;
   text-align: center;
 }
+
 .bracket-left .bracket-side-content {
   flex-direction: row;
 }
@@ -2067,7 +2072,7 @@
 }
 
 .stageHeader label,
-.stageCard > label:has(input[type="checkbox"]) {
+.stageCard>label:has(input[type="checkbox"]) {
   display: flex;
   align-items: center;
   gap: 9px;
@@ -2187,19 +2192,19 @@
     padding: 12px;
     gap: 12px;
   }
-
+  
   .cupSetup {
     padding: 13px;
   }
-
+  
   .cupSetup h2 {
     font-size: 17px;
   }
-
+  
   #setUpCard {
     padding: 11px;
   }
-
+  
   .stageCard {
     padding: 12px;
   }
@@ -2211,68 +2216,69 @@
     color: #f1f5f9;
     border-color: #374151;
   }
-
+  
   #cupBox .btn-back {
     background: #1f2937;
     color: #f9fafb;
     border-color: #475569;
   }
-
+  
   .cupSetup {
     background: #1e293b;
     border-color: #475569;
   }
-
+  
   .cupSetup h2,
   .stageCard h3 {
     color: #f8fafc;
   }
-
+  
   .btn-cupPage button {
     background: #1f2937;
     color: #bfdbfe;
     border-color: #475569;
   }
-
+  
   .btn-cupPage button:first-child {
     background: #2563eb;
     color: #ffffff;
     border-color: #2563eb;
   }
-
+  
   #setUpCard {
     background: #1f2937;
     border-color: #475569;
   }
-
+  
   .stageCard {
     background: #273449;
     border-color: #475569;
     color: #f1f5f9;
   }
-
+  
   .stageCard label,
   .stageHeader label {
     color: #e2e8f0;
   }
-
+  
   #cupBox select,
   #cupBox input[type="number"] {
     background: #1f2937;
     color: #f9fafb;
     border-color: #475569;
   }
-
+  
   #cupBox small {
     color: #94a3b8;
   }
-
+  
   #cupBox .btn-secondary {
     background: #1e3a5f;
     color: #bfdbfe;
     border-color: #3b82f6;
   }
 }
+
 .cupSetupHeader {
   display: flex;
   align-items: center;
@@ -2393,7 +2399,7 @@
   font-size: 19px;
 }
 
-.share-dialog > p {
+.share-dialog>p {
   margin: 0 0 20px;
   color: #64748b;
   font-size: 13px;
@@ -2433,7 +2439,7 @@
   cursor: pointer;
 }
 
-.share-options button > span:first-child {
+.share-options button>span:first-child {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2710,11 +2716,11 @@
   #scheduleMatchModal .schedule-match-modal {
     padding: 16px;
   }
-
+  
   #scheduleMatchModal .schedule-match-actions {
     gap: 8px;
   }
-
+  
   #scheduleMatchModal .schedule-match-actions button {
     padding: 9px 6px;
     font-size: 13px;
@@ -2737,7 +2743,7 @@
   gap: 10px;
 }
 
-.import-selection-header > div,
+.import-selection-header>div,
 .import-player-item span {
   display: flex;
   flex-direction: column;
@@ -2799,6 +2805,17 @@
 
 .import-selection-footer button {
   padding: 10px 16px;
- background: #2365eb;
- color: #fff;
+  background: #2365eb;
+  color: #fff;
 }
+
+
+
+.profile-modal-page {
+  display: none;
+}
+
+.profile-modal-page.active {
+  display: block;
+}
+
