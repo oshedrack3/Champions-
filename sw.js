@@ -1,35 +1,6 @@
 
-const CACHE_VERSION = "galatico-app-v1.3";
-const APP_SHELL = [
-  "/index.html",
-  "/manifest.json",
-  "/styles.css",
-  "/UI.css",
-  "/league.css",
-  "/storage.js",
-  "/league.js",
-  "/helper.js",
-  "/knockout.js",
-  "/test.js",
-  "/api.js",
-  "/auth.js",
-  "/galaticoLogo1.png",
-  "/icon-192.png",
-  "/icon-512.png",
-  "/apple-touch-icon.png"
-];
-
-
 self.addEventListener("install", (event) => {
-  event.waitUntil((async () => {
-    const cache = await caches.open(CACHE_VERSION);
-
-    await cache.addAll(APP_SHELL);
-
-    console.log("[SW] New application version cached.");
-
-    await self.skipWaiting();
-  })());
+  event.waitUntil(self.skipWaiting());
 });
 
 self.addEventListener("activate", (event) => {
@@ -38,19 +9,15 @@ self.addEventListener("activate", (event) => {
 
     await Promise.all(
       keys
-        .filter(key =>
-          key.startsWith("galatico-app-") &&
-          key !== CACHE_VERSION
-        )
+        .filter(key => key.startsWith("galatico-app-"))
         .map(key => caches.delete(key))
     );
 
     await clients.claim();
 
-    console.log("[SW] New application version activated.");
+    console.log("[SW] Activated. Application caching removed.");
   })());
 });
-
 
 self.addEventListener("fetch", (event) => {
   const request = event.request;
@@ -63,22 +30,11 @@ self.addEventListener("fetch", (event) => {
 
   if (request.mode === "navigate") {
     event.respondWith((async () => {
-      const cache = await caches.open(CACHE_VERSION);
-      const cached = await cache.match("/index.html");
-
-      if (cached && cached.status === 200) {
-        const headers = new Headers(cached.headers);
-        headers.delete("location");
-
-        return new Response(cached.body, {
-          status: 200,
-          statusText: "OK",
-          headers
-        });
-      }
-
       try {
-        const response = await fetch(request);
+        const response = await fetch(request, {
+          cache: "no-store",
+          redirect: "follow"
+        });
 
         if (!response.ok) return response;
 
@@ -104,34 +60,12 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 
-  const cachedAssets = APP_SHELL.map(path =>
-    new URL(path, self.location.origin).pathname
+  event.respondWith(
+    fetch(request, {
+      cache: "no-store"
+    })
   );
-
-  if (!cachedAssets.includes(url.pathname)) return;
-
-  event.respondWith((async () => {
-    const cache = await caches.open(CACHE_VERSION);
-    const cached = await cache.match(request);
-
-    if (cached) return cached;
-
-    try {
-      const response = await fetch(request);
-
-      if (response.ok && !response.redirected) {
-        await cache.put(request, response.clone());
-      }
-
-      return response;
-
-    } catch (error) {
-      console.error("[SW] Asset unavailable:", url.pathname);
-      throw error;
-    }
-  })());
 });
-
 
 self.addEventListener("push", (event) => {
   event.waitUntil((async () => {
@@ -194,8 +128,6 @@ self.addEventListener("notificationclick", (event) => {
       if (url.origin !== self.location.origin) {
         throw new Error("Notification URL must belong to this website.");
       }
-
-      console.log("[Push] Notification clicked:", url.href);
 
       await clients.openWindow(url.href);
     } catch (error) {
