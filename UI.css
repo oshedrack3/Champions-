@@ -13708,13 +13708,13 @@ td.cup-eliminated {
   border-radius: 12px;
   background: #ffffff;
   color: #333333;
-  font-size: 13px;
+  font-size: 10px;
   font-weight: 500;
   line-height: 1.4;
   text-align: center;
   box-shadow: 0 3px 12px rgba(0, 0, 0, 0.06);
   box-sizing: border-box;
-  z-index: 1000;
+  z-index: 100;
 }
 
 #submissionDeadlineCountdown::before {

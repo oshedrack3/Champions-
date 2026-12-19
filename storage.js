@@ -3748,6 +3748,7 @@ async function saveSubmissionDeadline() {
     );
     
   } finally {
+    closeSubmissionDeadlineModal();
     hideLoader();
   }
 }
@@ -6396,13 +6397,9 @@ async function renderNotices(notices) {
   if (noticeSection) noticeSection.style.display = "";
 
   if (!Array.isArray(notices) || !notices.length) {
-    container.innerHTML = `
-      <div class="notice-empty">
-        No announcements available.
-      </div>
-    `;
-    return;
-  }
+  if (noticeSection) noticeSection.style.display = "none";
+  return;
+}
 
   container.innerHTML = `
     <div class="notice-loader">Loading notices...</div>
