@@ -126,64 +126,85 @@ async function generateFixtures(rounds) {
   }
 }
 
-function shareFixtures() {
-  const element = document.getElementById('fixtureScreenshotArea');
-  const roundText = getCurrentRound();
-  
+
+async function shareFixtures() {
+  const element = document.getElementById('fixtureList');
+
   if (!element) {
-    showAlert('Screenshot target area not found!');
+    showAlert('Fixture list not found!');
     return;
   }
-  
-  const options = {
-    useCORS: true,
-    allowTaint: true,
-    logging: false,
-    imageTimeout: 0,
-    scale: Math.min(4, window.devicePixelRatio * 2),
-    
-    onclone: (doc) => {
-      const cloned = doc.getElementById('fixtureScreenshotArea');
-      
-      if (cloned) {
-        cloned.style.background = 'transparent';
-        cloned.style.webkitFontSmoothing = 'antialiased';
-        cloned.style.textRendering = 'geometricPrecision';
+
+  try {
+    const tournament = getCurrentTournament();
+
+    const tournamentName = tournament?.name || 'Tournament';
+
+    const roundContent = getCurrentRound();
+
+    const fileName = `${tournamentName} ${roundContent}`
+      .replace(/[\\/:*?"<>|]/g, '')
+      .replace(/\s+/g, ' ')
+      .trim();
+
+    const options = {
+      useCORS: true,
+      allowTaint: true,
+      logging: false,
+      imageTimeout: 0,
+      scale: Math.min(4, window.devicePixelRatio * 2),
+
+      onclone: (doc) => {
+        const cloned = doc.getElementById('fixtureList');
+
+        if (cloned) {
+          cloned.style.background = 'transparent';
+          cloned.style.webkitFontSmoothing = 'antialiased';
+          cloned.style.textRendering = 'geometricPrecision';
+        }
       }
+    };
+
+    const canvas = await html2canvas(element, options);
+
+    const blob = await new Promise(resolve =>
+      canvas.toBlob(resolve, 'image/png')
+    );
+
+    if (!blob) {
+      showAlert('Failed to process screenshot image.');
+      return;
     }
-  };
-  
-  html2canvas(element, options).then(canvas => {
-    canvas.toBlob(blob => {
-      if (!blob) {
-        show('Failed to process screenshot image.');
-        return;
-      }
-      
-      const file = new File(
-        [blob],
-        `${roundText}.png`, { type: 'image/png' }
-      );
-      
-      if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        navigator.share({
-          files: [file],
-          title: roundText,
-          text: `Round: ${roundText}!`
-        }).catch(err => console.log('Share dismissed', err));
-      } else {
-        const link = document.createElement('a');
-        link.download = `${roundText}.png`;
-        link.href = canvas.toDataURL('image/png');
-        link.click();
-      }
-    }, 'image/png');
-    
-  }).catch(err => {
+
+    const file = new File(
+      [blob],
+      `${fileName}.png`,
+      { type: 'image/png' }
+    );
+
+    if (navigator.canShare?.({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: fileName,
+        text: fileName
+      });
+    } else {
+      const link = document.createElement('a');
+      link.download = `${fileName}.png`;
+      link.href = URL.createObjectURL(blob);
+      link.click();
+      URL.revokeObjectURL(link.href);
+    }
+
+  } catch (err) {
+    if (err.name === 'AbortError') return;
+
     console.error('Screenshot failed:', err);
     showAlert('Could not take screenshot');
-  });
+  }
 }
+
+
 
 function toggleFriendlyFixtureButtons() {
   const buttons = document.getElementById(
