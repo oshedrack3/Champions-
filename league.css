@@ -2819,3 +2819,39 @@
   display: block;
 }
 
+
+.fixture-stage-filter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: nowrap;
+  gap: 24px;
+  width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+  padding: 8px 0;
+}
+
+.fixture-stage-filter::-webkit-scrollbar {
+  display: none;
+}
+
+.fixture-stage-filter button {
+  flex: 0 0 auto;
+  border: none;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: #111;
+  padding: 10px 2px;
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.fixture-stage-filter button.active {
+  border-bottom-color: #2563eb;
+  color: #111;
+  font-weight: 700;
+}

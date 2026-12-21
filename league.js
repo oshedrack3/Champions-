@@ -230,7 +230,8 @@ function goToFixturePage() {
     btn.classList.toggle("active", btn.dataset.view === "fixtures");
   });
   
-  toggleFriendlyFixtureButtons();
+  
+  initFixtureStageFilter();
   renderFixtures();
 }
 
@@ -3401,7 +3402,7 @@ async function renderFixtures() {
     showLoader();
     
     await loadTournamentFixtures(tournament.id);
-    
+    updateFixtureStageFilter();
     toggleRoundCarousel(search);
     
     const selectedStage =
@@ -3455,7 +3456,15 @@ async function renderFixtures() {
         settings.isChampionsLeague === true &&
         settings.groupFormat === "single"
       );
-    
+    const groupStageButton = document.querySelector(
+  '#fixtureStageFilter [data-stage="all"]'
+);
+
+if (groupStageButton) {
+  groupStageButton.textContent = isSingleGroup
+    ? "League Phase"
+    : "Group Stage";
+}
     const allGroupIds = [
       ...new Set(
         fixtures
@@ -3728,4 +3737,119 @@ async function nextRound() {
   );
   
   await renderFixtures();
+}
+
+
+function updateFixtureStageFilter(activeStage) {
+  const container = document.getElementById("fixtureStageFilter");
+  if (!container) return;
+
+  const options = getFixtureRoundOptions();
+
+  const availableStages = [
+    ...new Set(options.map(option => option.type))
+  ];
+
+  if (availableStages.length <= 1) {
+    container.style.display = "none";
+    return;
+  }
+
+  container.style.display = "";
+
+  const selectedStage =
+    activeStage ||
+    container.dataset.activeStage ||
+    "all";
+
+  container.dataset.activeStage = selectedStage;
+
+  container.querySelectorAll("[data-stage]").forEach(button => {
+    const stage = button.dataset.stage;
+
+    const available =
+      stage === "all" ||
+      availableStages.includes(stage);
+
+    button.style.display = available ? "" : "none";
+
+    button.classList.toggle(
+      "active",
+      stage === selectedStage && available
+    );
+  });
+}
+
+async function navigateFixtureStage(stage) {
+  const options = getFixtureRoundOptions();
+
+  if (!options.length) return;
+
+  let targetRound = 1;
+
+  if (stage === "all") {
+    targetRound = 1;
+  }
+
+  else if (stage === "group") {
+    const index = options.findIndex(
+      option => option.type === "group"
+    );
+
+    if (index === -1) return;
+
+    targetRound = index + 1;
+  }
+
+  else if (stage === "playoff") {
+    const index = options.findIndex(
+      option => option.type === "playoff"
+    );
+
+    if (index === -1) return;
+
+    targetRound = index + 1;
+  }
+
+  else if (stage === "knockout") {
+    if (!options.some(option => option.type === "knockout")) {
+      return;
+    }
+
+    targetRound = getMaxRound();
+  }
+
+  else {
+    return;
+  }
+
+  updateFixtureStageFilter(stage);
+
+  setCurrentRound(targetRound);
+
+  await renderFixtures();
+}
+
+function initFixtureStageFilter() {
+  const container = document.getElementById("fixtureStageFilter");
+
+  if (!container || container.dataset.initialized) return;
+
+  container.dataset.initialized = "true";
+
+  container.addEventListener("click", async event => {
+    const button = event.target.closest("[data-stage]");
+
+    if (!button || !container.contains(button)) return;
+
+    if (button.style.display === "none") return;
+
+    try {
+      await navigateFixtureStage(button.dataset.stage);
+    } catch (err) {
+      console.error("[FixtureStageFilter]", err);
+    }
+  });
+
+  updateFixtureStageFilter();
 }
