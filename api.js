@@ -3689,22 +3689,8 @@ async function sendMatchSubmission() {
     };
     closeResultRecord();
     
-    if (
-      tournament.type === "cup" ||
-      tournament.format === "cup"
-    ) {
-      await renderCupFixtures();
-      await renderCupTables();
-      
-      if (
-        typeof renderFullBracket ===
-        "function"
-      ) {
-        await renderFullBracket();
-      }
-    } else {
       await renderFixtures();
-    }
+    
     
     showActionModal(
       "Result submitted for admin approval.",

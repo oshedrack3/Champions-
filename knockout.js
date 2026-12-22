@@ -6986,3 +6986,12 @@ function getKnockoutLoserTeamId(
   
   return null;
 }
+
+
+function closeBracketMatchModal() {
+  const modal = document.getElementById("bracketMatchModal");
+
+  if (modal) {
+    modal.remove();
+  }
+}

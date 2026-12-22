@@ -352,6 +352,42 @@ function getTournamentFromMemory(id) {
 }
 
 
+function loadTournamentCompetitionLogo(tournament) {
+  const competition = (myCompetitions || []).find(
+    item => String(item.id) === String(tournament.competition_id)
+  );
+
+  const container = document.querySelector(".competition-identity");
+  if (!container) return;
+
+  const existing = container.querySelector(
+    "#competitionLogo, .tournament-image-img"
+  );
+
+  const placeholder = document.createElement("div");
+  placeholder.id = "competitionLogo";
+
+  if (existing) {
+    existing.replaceWith(placeholder);
+  } else {
+    container.appendChild(placeholder);
+  }
+
+  if (!competition?.logo_url) return;
+
+  const img = document.createElement("img");
+
+  img.src = competition.logo_url;
+  img.alt = competition.name || "Competition";
+  img.id = "competitionLogo";
+  img.className = "tournament-image-img";
+
+  img.onerror = () => {
+    img.replaceWith(placeholder);
+  };
+
+  placeholder.replaceWith(img);
+}
 
 async function openTournament(
   id,
@@ -391,11 +427,7 @@ async function openTournament(
     
     currentTournament = tournament;
     
-    loadTournamentImage(
-      tournament,
-      "competitionLogo",
-      document.querySelector(".competition-identity")
-    );
+    loadTournamentCompetitionLogo(tournament);
     
     const selector = document.getElementById(
       "competitionTournamentSelector"
@@ -1056,24 +1088,11 @@ async function approveSubmission() {
     
     closeReviewModal();
     
-    if (
-      tournament.type === "cup" ||
-      tournament.format === "cup"
-    ) {
-      await renderCupFixtures();
-      
-      if (
-        typeof renderFullBracket ===
-        "function"
-      ) {
-        await renderFullBracket();
-      }
-    } else {
       renderFixtures();
       renderTable(
         tableCache
       );
-    }
+    
     if (
       typeof renderRecords ===
       "function"
@@ -1171,30 +1190,9 @@ async function rejectSubmission() {
     
     closeReviewModal();
     
-    if (
-      tournament.type === "cup" ||
-      tournament.format === "cup"
-    ) {
-      await renderCupFixtures();
-      await renderCupTables();
-      
-      if (
-        typeof renderFullBracket ===
-        "function"
-      ) {
-        await renderFullBracket();
-      }
-    } else {
       renderFixtures();
       
-      if (
-        tournament.table
-      ) {
-        renderTable(
-          tournament.table
-        );
-      }
-    }
+  
     if (
       typeof renderRecords ===
       "function"

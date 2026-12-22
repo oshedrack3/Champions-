@@ -208,7 +208,7 @@ body.admin-mode .data-admin {
   font-weight: 700;
   color: #111827;
   overflow-wrap: anywhere;
-  text-align: right;
+  text-align: center;
 }
 
 #reviewModalStatus {
@@ -221,8 +221,7 @@ body.admin-mode .data-admin {
   font-size: .75rem;
   font-weight: 800;
   text-transform: capitalize;
-  margin: 0;
-  flex: 0 0 auto;
+  margin: 0 auto;
 }
 
 #reviewModalStatus.pending {

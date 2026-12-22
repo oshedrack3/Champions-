@@ -1546,7 +1546,9 @@ function closeReviewModal() {
   
 }
 
+
 function openSubmissionReview(match, submission) {
+closeBracketMatchModal();
   currentReviewMatch = match;
   currentReviewSubmission = submission;
   const fixtureEl = document.getElementById("reviewModalFixture");
