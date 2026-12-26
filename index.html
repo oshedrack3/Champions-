@@ -272,9 +272,36 @@
           My Profile
         </button>
       </nav>
+     
+     <section id="seasonRegistrationBanner" class="season-registration-banner" style="display: none;">
+  <div class="season-banner-content">
+    <span class="season-banner-label">REGISTRATION OPEN</span>
+    <h3 id="seasonBannerTitle">Season Registration</h3>
+    <p id="seasonBannerCompetition"></p>
+    <div class="season-banner-details">
+      <span id="seasonBannerAmount"></span>
+      <span id="seasonBannerSpaces"></span>
+    </div>
+  </div>
+  <button type="button" onclick="handleSeasonBannerClick()">
+    REGISTER NOW →
+  </button>
+</section>
+
+<section id="createAccountBanner" class="create-account-banner" style="display: none;">
+  <div class="account-banner-content">
+    <span class="account-banner-label">JOIN GALATICO</span>
+    <h3>Don't just watch. Be part of Galatico!</h3>
+    <p>Create your free account today and become part of the Galatico eSports community.</p>
+  </div>
+  <button type="button" onclick="goToRegisterPage()">
+    CREATE ACCOUNT →
+  </button>
+</section> 
       
       <div id="mySection">
         
+       
         <div id="competitionList"></div>
         
       </div>

@@ -12729,6 +12729,108 @@ if (parts.length < 2 || parts.length > 3) {
   }
 }
 
+
+
+
+async function loadSeasonRegistrationBanner() {
+  const banner = document.getElementById("seasonRegistrationBanner");
+
+  if (!banner) return;
+
+  banner.style.display = "none";
+
+  try {
+    const token = getToken();
+
+    if (!token) return;
+
+    const response = await apiRequest(
+      `${API}/season-registrations/available`,
+      {
+        method: "GET",
+        headers: {
+          Authorization: token
+        }
+      },
+      () => loadSeasonRegistrationBanner()
+    );
+
+    if (!response) return;
+
+    const result = await response.json();
+
+    if (!response.ok || !result.success) return;
+
+    const availableSeasons = Array.isArray(result.seasons)
+      ? result.seasons
+      : [];
+
+    if (!availableSeasons.length) return;
+
+    const season = availableSeasons[0];
+
+    document.getElementById("seasonBannerTitle").textContent =
+      season.tournament_name || `Season ${season.season}`;
+
+    document.getElementById("seasonBannerCompetition").textContent =
+      season.competition_name || "Galatico eSports";
+
+    const amount = Number(season.total_amount || 0);
+
+    document.getElementById("seasonBannerAmount").textContent =
+      `Registration fee: ₦${amount.toLocaleString("en-NG")}`;
+
+    document.getElementById("seasonBannerSpaces").textContent =
+      season.available_spaces != null
+        ? `${season.available_spaces} spaces available`
+        : "Registration open";
+
+    banner.style.display = "flex";
+
+  } catch (error) {
+    console.error("Season banner error:", error);
+    banner.style.display = "none";
+  }
+}
+
+function updateCreateAccountBanner() {
+  const banner = document.getElementById("createAccountBanner");
+
+  if (!banner) return;
+
+  const user = getCurrentUser();
+
+  banner.style.display =
+    user?.role === "guest" ? "flex" : "none";
+}
+
+function initGalaticoPromoBanners() {
+  updateCreateAccountBanner();
+  loadSeasonRegistrationBanner();
+}
+
+async function handleSeasonBannerClick() {
+  const user = getCurrentUser();
+
+  if (!user || user.role === "guest") {
+    const confirmed = await showConfirmModal(
+      "You need a Galatico account to register for a season. Would you like to create your free account now?",
+      "CREATE ACCOUNT",
+      "LATER"
+    );
+
+    if (confirmed) {
+      goToRegisterPage();
+    }
+
+    return;
+  }
+
+  openSeasonRegistration();
+}
+
+
+
 window.addEventListener("load", async () => {
   const currentYear = new Date().getFullYear();
 
@@ -12747,7 +12849,7 @@ window.addEventListener("load", async () => {
     }
 
     const loggedIn = await verifySession();
-
+      initGalaticoPromoBanners();
     if (!loggedIn) {
       goToLoginPage();
       return;
@@ -12780,5 +12882,3 @@ window.addEventListener("load", async () => {
     hideLoader();
   }
 });
-
-

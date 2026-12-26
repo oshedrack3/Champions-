@@ -1140,7 +1140,7 @@ async function shareTable() {
     const height = wrapper.scrollHeight;
     
     const canvas = await html2canvas(wrapper, {
-      backgroundColor: '#161b22',
+      backgroundColor: '#ffffff',
       scale: 2,
       useCORS: true,
       width: width,
@@ -1264,7 +1264,15 @@ function goToLoginPage() {
   
   clearSession();
 }
+function goToRegisterPage() {
+  closeMenu();
 
+  document.getElementById("authPage").style.display = "flex";
+
+  showRegister();
+
+  clearSession();
+}
 function showLoader() {
   document.getElementById("loader").style.display = "flex";
 }

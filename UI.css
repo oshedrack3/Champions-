@@ -14649,3 +14649,91 @@ td.cup-eliminated {
 }
 
 
+.season-registration-banner,
+.create-account-banner {
+  display: none;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 20px;
+  margin: 16px 0;
+  border-radius: 14px;
+  color: #fff;
+  flex-wrap: wrap;
+}
+
+.season-registration-banner {
+  background: linear-gradient(120deg, #123b78, #2563eb);
+}
+
+.create-account-banner {
+  background: linear-gradient(120deg, #172554, #1d4ed8);
+}
+
+.season-banner-content,
+.account-banner-content {
+  flex: 1;
+  min-width: 200px;
+}
+
+.season-banner-label,
+.account-banner-label {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  color: #bfdbfe;
+}
+
+.season-registration-banner h3,
+.create-account-banner h3 {
+  margin: 0 0 8px;
+  font-size: 19px;
+  font-weight: 800;
+}
+
+.season-registration-banner p,
+.create-account-banner p {
+  margin: 0 0 10px;
+  font-size: 13px;
+  color: #dbeafe;
+  line-height: 1.5;
+}
+
+.season-banner-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.season-registration-banner button,
+.create-account-banner button {
+  border: none;
+  border-radius: 8px;
+  padding: 12px 16px;
+  background: #fff;
+  color: #1d4ed8;
+  font-weight: 800;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.season-registration-banner button:hover,
+.create-account-banner button:hover {
+  background: #dbeafe;
+}
+
+@media (max-width: 480px) {
+  .season-registration-banner,
+  .create-account-banner {
+    padding: 16px;
+  }
+
+  .season-registration-banner button,
+  .create-account-banner button {
+    width: 100%;
+  }
+}
