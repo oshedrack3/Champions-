@@ -3571,58 +3571,59 @@ async function submitMatchResult(data) {
 
 async function sendMatchSubmission() {
   closeResultRecord();
+
   const tournament = getCurrentTournament();
+
   if (!tournament || !currentMatch) {
     return;
   }
-  const homeGoals =
-    Number(
-      document.getElementById("homeGoals").value
-    );
-  const awayGoals =
-    Number(
-      document.getElementById("awayGoals").value
-    );
+
+  const homeValue = document.getElementById("homeGoals").value.trim();
+  const awayValue = document.getElementById("awayGoals").value.trim();
+
   if (
-    isNaN(homeGoals) ||
-    isNaN(awayGoals)
+    homeValue === "" ||
+    awayValue === "" ||
+    !/^\d+$/.test(homeValue) ||
+    !/^\d+$/.test(awayValue)
   ) {
     openLeagueRecorder(currentMatch);
-    return showAlert(
-      "Enter both scores."
-    );
+    return showAlert("Enter valid scores for both teams.");
   }
-  const file =
-    document
+
+  const homeGoals = Number(homeValue);
+  const awayGoals = Number(awayValue);
+
+  const file = document
     .getElementById("matchScreenshot")
     .files[0];
+
   if (!file) {
     openLeagueRecorder(currentMatch);
-    return showAlert(
-      "Please upload a match screenshot."
-    );
-    
+    return showAlert("Please upload a match screenshot.");
   }
+
   showLoader();
+
   try {
-    const screenshot =
-      await fileToBase64(file);
+    const screenshot = await fileToBase64(file);
+
     let stats = null;
+
     try {
-      stats =
-        await extractMatchStats(file);
+      stats = await extractMatchStats(file);
     } catch (err) {
-      console.error(
-        "Statistics detection failed:",
-        err
-      );
+      console.error("Statistics detection failed:", err);
     }
+
     const hasStats =
       stats &&
       stats.possession &&
       stats.shots &&
       stats.shotsOnTarget;
+
     hideLoader();
+
     if (hasStats) {
       const confirmationMessage =
         "Detected Match Statistics:\n\n" +
@@ -3636,30 +3637,34 @@ async function sendMatchSubmission() {
         stats.shotsOnTarget +
         "\n\n" +
         "Are these statistics correct?";
-      const confirmed =
-        await showConfirmModal(
-          confirmationMessage,
-          "Yes, Submit",
-          "Cancel"
-        );
+
+      const confirmed = await showConfirmModal(
+        confirmationMessage,
+        "Yes, Submit",
+        "Cancel"
+      );
+
       if (!confirmed) {
         openLeagueRecorder(currentMatch);
         return;
       }
     } else {
-      const submitWithoutStats =
-        await showConfirmModal(
-          "Match statistics could not be detected.\n\nDo you want to submit the result without statistics?",
-          "Yes, Submit",
-          "Cancel"
-        );
+      const submitWithoutStats = await showConfirmModal(
+        "Match statistics could not be detected.\n\nDo you want to submit the result without statistics?",
+        "Yes, Submit",
+        "Cancel"
+      );
+
       if (!submitWithoutStats) {
         openLeagueRecorder(currentMatch);
         return;
       }
+
       stats = null;
     }
+
     showLoader();
+
     const submissionData = {
       tournamentId: tournament.id,
       matchId: currentMatch.id,
@@ -3668,42 +3673,38 @@ async function sendMatchSubmission() {
       screenshot,
       stats
     };
-    await submitMatchResult(
-      submissionData
+
+    await submitMatchResult(submissionData);
+
+    const matchIndex = fixtures.findIndex(
+      match =>
+        String(match.id) === String(currentMatch.id)
     );
-    const matchIndex =
-      fixtures.findIndex(
-        match =>
-        String(match.id) ===
-        String(currentMatch.id)
-      );
+
     if (matchIndex !== -1) {
       fixtures[matchIndex] = {
         ...fixtures[matchIndex],
         submission_status: "pending"
       };
     }
+
     currentMatch = {
       ...currentMatch,
       submission_status: "pending"
     };
+
     closeResultRecord();
-    
-      await renderFixtures();
-    
-    
+
+    await renderFixtures();
+
     showActionModal(
       "Result submitted for admin approval.",
       "success"
     );
+
   } catch (err) {
-    console.error(
-      "Match submission error:",
-      err
-    );
-    showAlert(
-      err.message
-    );
+    console.error("Match submission error:", err);
+    showAlert(err.message);
   } finally {
     hideLoader();
   }
