@@ -3976,98 +3976,179 @@ function loadSubmissionDeadlineSettings(tournament) {
   }
 }
 
+
+
+
+
 function loadSubmissionDeadlineCountdown(tournament) {
   if (submissionDeadlineInterval) {
     clearInterval(submissionDeadlineInterval);
     submissionDeadlineInterval = null;
   }
-  
-  const elements = [
-    document.getElementById("submissionDeadlineCountdown"),
-    document.getElementById("cupSubmissionDeadlineCountdown")
-  ].filter(Boolean);
-  
-  elements.forEach(element => {
-    element.textContent = "";
-    element.style.display = "none";
-  });
-  
-  const isCup = tournament?.format === "cup";
-  
-  const countdownElement = document.getElementById(
-    isCup ?
-    "cupSubmissionDeadlineCountdown" :
+
+  const element = document.getElementById(
     "submissionDeadlineCountdown"
   );
-  
-  if (!countdownElement) return;
-  
-  countdownElement.style.display = "block";
+
+  if (!element) return;
+
+  if (tournament?.season_status === "completed") {
+    element.innerHTML = "";
+    element.className = "";
+    element.style.display = "none";
+    return;
+  }
+
+  element.innerHTML = "";
+  element.className = "";
+  element.style.display = "none";
   
   const settings =
     tournament?.settings?.submissionDeadline;
-  
+
   if (
     !settings ||
     settings.enabled !== true ||
     !settings.deadline
   ) {
-    countdownElement.textContent =
-      "Submission deadline: Not set";
     return;
   }
-  
+
   const deadline = Number(settings.deadline);
-  const fromRound = Number(settings.fromRound);
-  const toRound = Number(settings.toRound);
-  
-  if (
-    !Number.isFinite(deadline) ||
-    !Number.isInteger(fromRound) ||
-    !Number.isInteger(toRound) ||
-    fromRound < 1 ||
-    toRound < fromRound
-  ) {
-    countdownElement.textContent =
-      "Submission deadline: Not set";
+
+  if (!Number.isFinite(deadline) || deadline <= 0) {
     return;
   }
-  
-  const roundText =
-    fromRound === toRound ?
-    `Round ${fromRound}` :
-    `Rounds ${fromRound}–${toRound}`;
-  
+
+  element.style.display = "block";
+
+  function renderExpiredMessage() {
+    element.className = "deadline-expired";
+
+    element.innerHTML = `
+      <div class="deadline-label">
+        COUNTDOWN TO DEADLINE
+      </div>
+
+      <div class="deadline-expired-message">
+        <span class="deadline-expired-icon">
+          <svg
+            width="19"
+            height="19"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="12" cy="13" r="8"/>
+            <path d="M12 9v4l2 2"/>
+            <path d="M9 2h6"/>
+            <path d="M12 2v3"/>
+          </svg>
+        </span>
+
+        <span>Deadline has passed</span>
+      </div>
+    `;
+  }
+
+  element.innerHTML = `
+    <div class="deadline-label">
+      COUNTDOWN TO DEADLINE
+    </div>
+
+    <div class="deadline-digital">
+      <div class="deadline-main-units">
+        <div class="deadline-unit">
+          <div class="deadline-days">00</div>
+          <span>DAYS</span>
+        </div>
+
+        <div class="deadline-unit">
+          <div class="deadline-hours">00</div>
+          <span>HRS</span>
+        </div>
+      </div>
+
+      <div class="deadline-separator">:</div>
+
+      <div class="deadline-small-units">
+        <div class="deadline-small-unit">
+          <span class="deadline-minutes">00</span>
+          <small>MIN</small>
+        </div>
+
+        <div class="deadline-small-unit">
+          <span class="deadline-seconds">00</span>
+          <small>SEC</small>
+        </div>
+      </div>
+    </div>
+  `;
+
+  const daysElement =
+    element.querySelector(".deadline-days");
+
+  const hoursElement =
+    element.querySelector(".deadline-hours");
+
+  const minutesElement =
+    element.querySelector(".deadline-minutes");
+
+  const secondsElement =
+    element.querySelector(".deadline-seconds");
+
   function updateCountdown() {
     const remaining = deadline - Date.now();
-    
+
     if (remaining <= 0) {
-      countdownElement.textContent =
-        `${roundText} submission deadline has passed.`;
-      
+      renderExpiredMessage();
+
       clearInterval(submissionDeadlineInterval);
       submissionDeadlineInterval = null;
       return;
     }
-    
-    const totalSeconds = Math.floor(remaining / 1000);
-    
-    const days = Math.floor(totalSeconds / 86400);
-    const hours = Math.floor((totalSeconds % 86400) / 3600);
-    const minutes = Math.floor((totalSeconds % 3600) / 60);
+
+    const totalSeconds = Math.floor(
+      remaining / 1000
+    );
+
+    const days = Math.floor(
+      totalSeconds / 86400
+    );
+
+    const hours = Math.floor(
+      (totalSeconds % 86400) / 3600
+    );
+
+    const minutes = Math.floor(
+      (totalSeconds % 3600) / 60
+    );
+
     const seconds = totalSeconds % 60;
-    
-    const timeText =
-      days > 0 ?
-      `${days}d ${hours}h ${minutes}m ${seconds}s` :
-      `${hours}h ${minutes}m ${seconds}s`;
-    
-    countdownElement.textContent =
-      `${roundText} submission deadline: ${timeText}`;
+
+    daysElement.textContent =
+      String(days).padStart(2, "0");
+
+    hoursElement.textContent =
+      String(hours).padStart(2, "0");
+
+    minutesElement.textContent =
+      String(minutes).padStart(2, "0");
+
+    secondsElement.textContent =
+      String(seconds).padStart(2, "0");
+
+    element.classList.toggle(
+      "is-urgent",
+      remaining <= 30 * 60 * 1000
+    );
   }
-  
+
   updateCountdown();
-  
+
   if (deadline > Date.now()) {
     submissionDeadlineInterval = setInterval(
       updateCountdown,

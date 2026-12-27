@@ -3601,12 +3601,10 @@ async function renderFixtures() {
   getTournamentMatchStatistics(fixtures, tournament);
 
 const activeWindowStatistics =
-  matchStatistics.isAdmin
-    ? null
-    : getPlayerActiveWindowStatistics(
-        fixtures,
-        tournament
-      );
+  getPlayerActiveWindowStatistics(
+    fixtures,
+    tournament
+  );
 
 renderTournamentMatchProgress(
   matchStatistics,
@@ -3779,6 +3777,7 @@ if (groupStageButton) {
     hideLoader();
   }
 }
+
 function getTournamentMatchStatistics(matches = []) {
   const total = matches.length;
 
@@ -4090,6 +4089,7 @@ function initFixtureStageFilter() {
 
 
 
+
 function getActiveSubmissionDeadline(tournament) {
   const deadline =
     tournament?.settings?.submissionDeadline;
@@ -4108,7 +4108,8 @@ function getActiveSubmissionDeadline(tournament) {
     fromRound < 1 ||
     toRound < fromRound ||
     !Number.isFinite(deadlineTime) ||
-    deadlineTime <= 0
+    deadlineTime <= 0 ||
+    Date.now() > deadlineTime
   ) {
     return null;
   }
@@ -4116,10 +4117,11 @@ function getActiveSubmissionDeadline(tournament) {
   return {
     fromRound,
     toRound,
-    deadline: deadlineTime,
-    isExpired: Date.now() > deadlineTime
+    deadline: deadlineTime
   };
 }
+
+
 function getPlayerActiveWindowStatistics(
   matches,
   tournament
@@ -4218,6 +4220,7 @@ function getTournamentMatchStatistics(matches, tournament) {
   };
 }
 
+
 function renderTournamentMatchProgress(
   statistics,
   activeWindowStatistics,
@@ -4264,6 +4267,19 @@ function renderTournamentMatchProgress(
         ["Unplayed", statistics.unplayed]
       ];
 
+  const deadlineText = activeWindowStatistics
+    ? new Date(
+        activeWindowStatistics.deadline
+      ).toLocaleString("en-NG", {
+        day: "numeric",
+        month: "short",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true
+      })
+    : "";
+
   container.innerHTML = `
     <div class="tournament-progress-header">
       <h3>${isAdmin ? "Tournament Progress" : "Your Tournament Progress"}</h3>
@@ -4278,10 +4294,10 @@ function renderTournamentMatchProgress(
       `).join("")}
     </div>
 
-    ${!isAdmin && activeWindowStatistics ? `
+    ${activeWindowStatistics ? `
       <div class="active-window-progress">
         <div class="active-window-header">
-          <h4>Current Playing Window</h4>
+          <h4>${isAdmin ? " Current Matches" : "Current Matches"}</h4>
           <span>
             Rounds ${activeWindowStatistics.fromRound}–${activeWindowStatistics.toRound}
           </span>
@@ -4303,9 +4319,7 @@ function renderTournamentMatchProgress(
         </div>
 
         <div class="active-window-deadline">
-          Deadline: ${new Date(
-            activeWindowStatistics.deadline
-          ).toLocaleString()}
+          Deadline: ${deadlineText}
         </div>
       </div>
     ` : ""}
