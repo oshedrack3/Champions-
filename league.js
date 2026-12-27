@@ -2454,70 +2454,119 @@ async function renderFilteredStandings() {
 }
 
 
+
 function renderStandingsRows(data, filter = "basic") {
   const tbody = document.getElementById("tableBody");
   const table = document.getElementById("leagueTable");
-  
+
   if (!tbody || !table) return;
+
+  const tournament = getCurrentTournament();
+  renderStandingsLegend(tournament);
+  const isCup =
+    String(tournament?.format || "").toLowerCase() === "cup";
+
+  let settings = {};
+
+  if (tournament) {
+    if (typeof tournament.settings === "string") {
+      try {
+        settings = JSON.parse(tournament.settings || "{}");
+      } catch (err) {
+        console.error(
+          "[renderStandingsRows] Invalid tournament settings:",
+          err
+        );
+      }
+    } else {
+      settings = tournament.settings || {};
+    }
+  }
+
+  const isSingleGroup =
+    settings.tournamentMode === "champions_league" ||
+    (
+      settings.isChampionsLeague === true &&
+      settings.groupFormat === "single"
+    );
+
+  const directQualifiers =
+    Number(settings.directQualifiers) || 0;
+
+  const playoffEndPosition =
+    Number(settings.playoffEndPosition) || 0;
+
+  const teamsQualify =
+    Number(settings.teamsQualify) || 0;
+
   const teamShortNames = getUniqueTeamShortNames(data);
-  
-  table.classList.remove("full-view", "basic-view", "form-view");
+
+  table.classList.remove(
+    "full-view",
+    "basic-view",
+    "form-view"
+  );
+
   table.classList.add(`${filter}-view`);
-  
-  const formHeader = document.getElementById("formColumnHeader");
-  
+
+  const formHeader = document.getElementById(
+    "formColumnHeader"
+  );
+
   if (formHeader) {
     formHeader.style.display =
       filter === "form" ? "table-cell" : "none";
   }
-  
-  const scrollContainer = table.closest(".table-responsive");
-  
+
+  const scrollContainer = table.closest(
+    ".table-responsive"
+  );
+
   if (scrollContainer) {
     scrollContainer.classList.toggle(
       "standings-horizontal-scroll",
       filter === "full" || filter === "form"
     );
   }
-  
+
   tbody.innerHTML = "";
-  
+
   if (!Array.isArray(data) || !data.length) {
-tbody.innerHTML = `
-  <tr>
-    <td colspan="9" style="text-align:center; padding:45px 15px;">
-      <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
-        <div style="
-          width:46px;
-          height:46px;
-          border-radius:50%;
-          background:#f1f5f9;
-          display:flex;
-          align-items:center;
-          justify-content:center;
-          color:#64748b;
-          font-size:20px;
-        ">
-          <i class="fas fa-trophy"></i>
-        </div>
-        <strong style="font-size:14px; color:#334155;">
-          No participants yet
-        </strong>
-        <span style="font-size:12px; color:#94a3b8;">
-          Be among the first to join this Tournament.
-        </span>
-      </div>
-    </td>
-  </tr>
-`;
+    tbody.innerHTML = `
+      <tr>
+        <td colspan="9" style="text-align:center; padding:45px 15px;">
+          <div style="display:flex; flex-direction:column; align-items:center; gap:8px;">
+            <div style="
+              width:46px;
+              height:46px;
+              border-radius:50%;
+              background:#f1f5f9;
+              display:flex;
+              align-items:center;
+              justify-content:center;
+              color:#64748b;
+              font-size:20px;
+            ">
+              <i class="fas fa-trophy"></i>
+            </div>
+            <strong style="font-size:14px; color:#334155;">
+              No participants yet
+            </strong>
+            <span style="font-size:12px; color:#94a3b8;">
+              Be among the first to join this Tournament.
+            </span>
+          </div>
+        </td>
+      </tr>
+    `;
     return;
   }
-  
+
   const groups = new Map();
-  
+
   data.forEach(team => {
     const groupId = team.groupId;
-    
+
     if (!groupId) {
       if (!groups.has("__ungrouped__")) {
         groups.set("__ungrouped__", {
@@ -2525,72 +2574,97 @@ tbody.innerHTML = `
           teams: []
         });
       }
-      
+
       groups.get("__ungrouped__").teams.push(team);
       return;
     }
-    
+
     if (!groups.has(String(groupId))) {
       groups.set(String(groupId), {
         name: team.groupName || "Group",
         teams: []
       });
     }
-    
+
     groups.get(String(groupId)).teams.push(team);
   });
-  
+
   const hasGroups = data.some(
     team => team.groupId && team.groupName
   );
-  
+
   const renderTeamRow = (team, index, groupLength) => {
     const tr = document.createElement("tr");
-    
+
     tr.setAttribute("data-row-index", index);
-    
-    if (index < 4) {
-      tr.classList.add("champions-league");
+
+    let qualificationClass = "";
+
+    if (isCup) {
+      const position = index + 1;
+
+      if (isSingleGroup) {
+        if (position <= directQualifiers) {
+          qualificationClass =
+            "cup-direct-qualification";
+        } else if (position <= playoffEndPosition) {
+          qualificationClass =
+            "cup-playoff-qualification";
+        } else {
+          qualificationClass = "cup-eliminated";
+        }
+      } else if (settings.enableGroups) {
+        qualificationClass =
+          position <= teamsQualify ?
+          "cup-group-qualification" :
+          "cup-eliminated";
+      } else {
+        qualificationClass = "cup-eliminated";
+      }
+    } else {
+      if (index < 4) {
+        tr.classList.add("champions-league");
+      }
+
+      if (index >= groupLength - 3) {
+        tr.classList.add("relegation");
+      }
     }
-    
-    if (index >= groupLength - 3) {
-      tr.classList.add("relegation");
-    }
-    
+
     const played = Number(team.played) || 0;
     const wins = Number(team.wins) || 0;
     const draws = Number(team.draws) || 0;
     const losses = Number(team.losses) || 0;
     const gf = Number(team.gf) || 0;
     const ga = Number(team.ga) || 0;
-    
+
     const gd =
       team.gd !== undefined && team.gd !== null ?
       Number(team.gd) || 0 :
       gf - ga;
-    
+
     const pts =
       team.pts !== undefined && team.pts !== null ?
       Number(team.pts) || 0 :
       Number(team.points) || 0;
-    
+
     const indicator =
       typeof getChangeIndicator === "function" ?
       getChangeIndicator(team.change) :
       "";
-    
+
     const teamId = String(team.id || "");
-    
+
     const hasPointDeduction =
       team.has_point_deduction === true ||
       Number(team.has_point_deduction) === 1;
-    
+
     const form =
       filter === "form" ?
       getTeamForm(teamId, fixtures) : [];
-    
+
     tr.innerHTML = `
-      <td>
+      <td class="${qualificationClass}">
         <div class="rank-cell">
           <span class="rank-num">${index + 1}</span>
           ${indicator}
@@ -2636,64 +2710,163 @@ tbody.innerHTML = `
         </div>
       </td>
     `;
-    
+
     const teamName = tr.querySelector(".team-name");
 
-if (teamName) {
-  teamName.textContent =
-    filter === "full" ?
-    teamShortNames.get(String(team.id)) || "" :
-    team.name || "";
-}
-    
+    if (teamName) {
+      teamName.textContent =
+        filter === "full" ?
+        teamShortNames.get(String(team.id)) || "" :
+        team.name || "";
+    }
+
     if (team.logo) {
-      const teamCell = tr.querySelector(".table-team-cell");
+      const teamCell = tr.querySelector(
+        ".table-team-cell"
+      );
+
       const placeholder = teamCell.querySelector(
         ".team-logo-placeholder"
       );
-      
+
       const img = document.createElement("img");
-      
+
       img.className = "table-team-logo";
       img.src = team.logo;
       img.alt = team.name || "Logo";
-      
+
       img.onerror = () => img.replaceWith(placeholder);
-      
+
       teamCell.replaceChild(img, placeholder);
     }
-    
+
     tbody.appendChild(tr);
   };
-  
+
   if (hasGroups) {
     groups.forEach(group => {
       const headerRow = document.createElement("tr");
-      
+
       headerRow.className = "standings-group-header";
-      
+
       headerRow.innerHTML = `
         <td colspan="9">
           <strong></strong>
         </td>
       `;
-      
+
       headerRow.querySelector("strong").textContent =
         group.name;
-      
+
       tbody.appendChild(headerRow);
-      
+
       group.teams.forEach((team, index) => {
-        renderTeamRow(team, index, group.teams.length);
+        renderTeamRow(
+          team,
+          index,
+          group.teams.length
+        );
       });
     });
-    
+
     return;
   }
-  
+
   data.forEach((team, index) => {
     renderTeamRow(team, index, data.length);
   });
+}
+
+
+function renderStandingsLegend(tournament) {
+  const container = document.getElementById(
+    "standingsLegend"
+  );
+
+  if (!container) return;
+
+  container.innerHTML = "";
+  container.classList.remove("visible");
+
+  if (!tournament) return;
+
+  let settings = {};
+
+  if (typeof tournament.settings === "string") {
+    try {
+      settings = JSON.parse(tournament.settings || "{}");
+    } catch (err) {
+      console.error(
+        "[renderStandingsLegend] Invalid settings:",
+        err
+      );
+      return;
+    }
+  } else {
+    settings = tournament.settings || {};
+  }
+
+  const isCup =
+    String(tournament.format || "").toLowerCase() === "cup";
+
+  const isSingleGroup =
+    settings.tournamentMode === "champions_league" ||
+    (
+      settings.isChampionsLeague === true &&
+      settings.groupFormat === "single"
+    );
+
+  const addItem = (className, label) => {
+    const item = document.createElement("div");
+
+    item.className = "standings-legend-item";
+
+    const marker = document.createElement("span");
+    marker.className =
+      `standings-legend-marker ${className}`;
+
+    const text = document.createElement("span");
+    text.textContent = label;
+
+    item.append(marker, text);
+    container.appendChild(item);
+  };
+
+  if (isCup) {
+    if (isSingleGroup) {
+      addItem(
+        "cup-direct-qualification",
+        "Direct qualification"
+      );
+
+      addItem(
+        "cup-playoff-qualification",
+        "Playoff qualification"
+      );
+    } else {
+      addItem(
+        "cup-group-qualification",
+        "Knockout qualification"
+      );
+    }
+
+    addItem(
+      "cup-eliminated",
+      "Eliminated"
+    );
+  } else {
+    addItem(
+      "champions-league",
+      "Top 4 – Prize-winning positions"
+    );
+
+    addItem(
+      "relegation",
+      "Bottom 3 – Relegation positions"
+    );
+  }
+
+  container.classList.add("visible");
 }
 
 function getTeamForm(teamId, matches) {
@@ -3423,6 +3596,26 @@ async function renderFixtures() {
     showLoader();
     
     await loadTournamentFixtures(tournament.id);
+    
+    const matchStatistics =
+  getTournamentMatchStatistics(fixtures, tournament);
+
+const activeWindowStatistics =
+  matchStatistics.isAdmin
+    ? null
+    : getPlayerActiveWindowStatistics(
+        fixtures,
+        tournament
+      );
+
+renderTournamentMatchProgress(
+  matchStatistics,
+  activeWindowStatistics,
+  tournament
+);
+
+    
+  
     updateFixtureStageFilter();
     toggleRoundCarousel(search);
     
@@ -3586,7 +3779,26 @@ if (groupStageButton) {
     hideLoader();
   }
 }
+function getTournamentMatchStatistics(matches = []) {
+  const total = matches.length;
 
+  const played = matches.filter(
+    match => Number(match.played) === 1
+  ).length;
+
+  const pending = matches.filter(
+    match => getMatchSubmissionStatus(match) === "pending"
+  ).length;
+
+  const unplayed = total - played - pending;
+
+  return {
+    total,
+    played,
+    unplayed,
+    pending
+  };
+}
 function getFixtureRoundOptions() {
   const matches = Array.isArray(fixtures) ? fixtures : [];
   
@@ -3873,4 +4085,229 @@ function initFixtureStageFilter() {
   });
 
   updateFixtureStageFilter();
+}
+
+
+
+
+function getActiveSubmissionDeadline(tournament) {
+  const deadline =
+    tournament?.settings?.submissionDeadline;
+
+  if (!deadline || deadline.enabled !== true) {
+    return null;
+  }
+
+  const fromRound = Number(deadline.fromRound);
+  const toRound = Number(deadline.toRound);
+  const deadlineTime = Number(deadline.deadline);
+
+  if (
+    !Number.isInteger(fromRound) ||
+    !Number.isInteger(toRound) ||
+    fromRound < 1 ||
+    toRound < fromRound ||
+    !Number.isFinite(deadlineTime) ||
+    deadlineTime <= 0
+  ) {
+    return null;
+  }
+
+  return {
+    fromRound,
+    toRound,
+    deadline: deadlineTime,
+    isExpired: Date.now() > deadlineTime
+  };
+}
+function getPlayerActiveWindowStatistics(
+  matches,
+  tournament
+) {
+  const activeWindow =
+    getActiveSubmissionDeadline(tournament);
+
+  if (!activeWindow) return null;
+
+  const teamIds = new Set(
+    getPlayerTournamentTeamIds(tournament)
+  );
+
+  if (!teamIds.size) return null;
+
+  const relevantMatches = matches.filter(match => {
+    const roundIndex = Number(match.round_index);
+
+    const involvesPlayer =
+      teamIds.has(String(match.home_team_id)) ||
+      teamIds.has(String(match.away_team_id));
+
+    return (
+      involvesPlayer &&
+      roundIndex >= activeWindow.fromRound &&
+      roundIndex <= activeWindow.toRound
+    );
+  });
+
+  const played = relevantMatches.filter(
+    match => Number(match.played) === 1
+  ).length;
+
+  return {
+    fromRound: activeWindow.fromRound,
+    toRound: activeWindow.toRound,
+    deadline: activeWindow.deadline,
+    isExpired: activeWindow.isExpired,
+    total: relevantMatches.length,
+    played,
+    remaining: relevantMatches.length - played
+  };
+}
+
+
+function getPlayerTournamentTeamIds(tournament) {
+  const user = getCurrentUser();
+
+  if (!user) return [];
+
+  return [
+    ...new Set(
+      (tournament.tournament_players || [])
+        .filter(player =>
+          player.user_id === user.id &&
+          player.status === "accepted"
+        )
+        .map(player => String(player.team_id))
+        .filter(Boolean)
+    )
+  ];
+}
+function getTournamentMatchStatistics(matches, tournament) {
+  const user = getCurrentUser();
+
+  const isAdmin =
+    user?.id === tournament.admin_uid;
+
+  const teamIds = new Set(
+    getPlayerTournamentTeamIds(tournament)
+  );
+
+  const relevantMatches = isAdmin
+    ? matches
+    : matches.filter(match =>
+        teamIds.has(String(match.home_team_id)) ||
+        teamIds.has(String(match.away_team_id))
+      );
+
+  const played = relevantMatches.filter(
+    match => Number(match.played) === 1
+  ).length;
+
+  const pending = relevantMatches.filter(
+    match =>
+      Number(match.played) !== 1 &&
+      getMatchSubmissionStatus(match) === "pending"
+  ).length;
+
+  return {
+    total: relevantMatches.length,
+    played,
+    pending,
+    unplayed: relevantMatches.length - played - pending,
+    isAdmin
+  };
+}
+
+function renderTournamentMatchProgress(
+  statistics,
+  activeWindowStatistics,
+  tournament
+) {
+  const container = document.getElementById(
+    "tournamentMatchProgress"
+  );
+
+  if (!container) return;
+
+  const user = getCurrentUser();
+
+  const isAdmin =
+    user?.id === tournament.admin_uid;
+
+  const teamIds =
+    getPlayerTournamentTeamIds(tournament);
+
+  if (!isAdmin && !teamIds.length) {
+    container.innerHTML = "";
+    container.style.display = "none";
+    return;
+  }
+
+  if (!statistics) {
+    container.innerHTML = "";
+    container.style.display = "none";
+    return;
+  }
+
+  container.style.display = "block";
+
+  const cards = isAdmin
+    ? [
+        ["Total Matches", statistics.total],
+        ["Played", statistics.played],
+        ["Unplayed", statistics.unplayed],
+        ["Pending", statistics.pending]
+      ]
+    : [
+        ["Total Matches", statistics.total],
+        ["Played", statistics.played],
+        ["Unplayed", statistics.unplayed]
+      ];
+
+  container.innerHTML = `
+    <div class="tournament-progress-header">
+      <h3>${isAdmin ? "Tournament Progress" : "Your Tournament Progress"}</h3>
+    </div>
+
+    <div class="tournament-progress-grid">
+      ${cards.map(([label, value]) => `
+        <div class="tournament-progress-card">
+          <span>${label}</span>
+          <strong>${value}</strong>
+        </div>
+      `).join("")}
+    </div>
+
+    ${!isAdmin && activeWindowStatistics ? `
+      <div class="active-window-progress">
+        <div class="active-window-header">
+          <h4>Current Playing Window</h4>
+          <span>
+            Rounds ${activeWindowStatistics.fromRound}–${activeWindowStatistics.toRound}
+          </span>
+        </div>
+
+        <div class="active-window-summary">
+          <div>
+            <span>Played</span>
+            <strong>${activeWindowStatistics.played}</strong>
+          </div>
+          <div>
+            <span>Remaining</span>
+            <strong>${activeWindowStatistics.remaining}</strong>
+          </div>
+          <div>
+            <span>Total</span>
+            <strong>${activeWindowStatistics.total}</strong>
+          </div>
+        </div>
+
+        <div class="active-window-deadline">
+          Deadline: ${new Date(
+            activeWindowStatistics.deadline
+          ).toLocaleString()}
+        </div>
+      </div>
+    ` : ""}
+  `;
 }

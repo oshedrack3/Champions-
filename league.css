@@ -2856,4 +2856,110 @@
   font-weight: 700;
 }
 
+#tournamentMatchProgress {
+  display: none;
+  width: 100%;
+  margin-bottom: 14px;
+  padding-top: 8px;
+}
 
+.tournament-progress-header h3 {
+  margin: 0 0 12px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #1e293b;
+  text-align: center;
+}
+
+.tournament-progress-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tournament-progress-card {
+  min-width: 0;
+  padding: 11px 8px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tournament-progress-card span,
+.active-window-summary span {
+  font-size: 11px;
+  color: #64748b;
+}
+
+.tournament-progress-card strong,
+.active-window-summary strong {
+  font-size: 19px;
+  font-weight: 750;
+  color: #1e293b;
+}
+
+.active-window-progress {
+  margin-top: 10px;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+}
+
+.active-window-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.active-window-header h4 {
+  margin: 0;
+  font-size: 13px;
+  color: #1e293b;
+}
+
+.active-window-header span {
+  font-size: 11px;
+  font-weight: 600;
+  color: #2563eb;
+  white-space: nowrap;
+}
+
+.active-window-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+
+.active-window-summary > div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.active-window-deadline {
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #f1f5f9;
+  font-size: 11px;
+  color: #64748b;
+}
+
+@media (max-width: 420px) {
+  .tournament-progress-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .tournament-progress-card {
+    padding: 9px;
+  }
+
+  .tournament-progress-card strong {
+    font-size: 17px;
+  }
+}

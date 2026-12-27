@@ -8758,7 +8758,7 @@ td.cup-direct-qualification {
 }
 
 td.cup-playoff-qualification {
-  border-left: 5px solid #2563eb !important;
+  border-left: 5px solid #eab308 !important;
 }
 
 td.cup-group-qualification {
@@ -14735,5 +14735,198 @@ td.cup-eliminated {
   .season-registration-banner button,
   .create-account-banner button {
     width: 100%;
+  }
+}
+
+
+
+.standings-legend {
+  display: none;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px 18px;
+  padding: 12px 14px;
+  margin: 0 0 12px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+}
+
+.standings-legend.visible {
+  display: flex;
+}
+
+.standings-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #475569;
+}
+
+.standings-legend-marker {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  border-radius: 3px;
+}
+
+.standings-legend-marker.cup-direct-qualification,
+.standings-legend-marker.champions-league {
+  background: #16a34a;
+}
+
+.standings-legend-marker.cup-playoff-qualification {
+  background: #eab308;
+}
+
+.standings-legend-marker.cup-group-qualification {
+  background: #16a34a;
+}
+
+.standings-legend-marker.cup-eliminated,
+.standings-legend-marker.relegation {
+  background: #dc2626;
+}
+
+@media (max-width: 480px) {
+  .standings-legend {
+    gap: 9px 14px;
+    padding: 11px;
+  }
+
+  .standings-legend-item {
+    font-size: 11px;
+  }
+}
+
+
+
+.tournament-prize-money {
+  display: none;
+  width: 100%;
+  margin: 0 0 16px;
+  padding: 15px;
+  background: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-top: 3px solid #dc2626;
+  border-radius: 12px;
+  box-sizing: border-box;
+  color: #1f2937;
+  box-shadow: 0 3px 12px rgba(220, 38, 38, 0.08);
+}
+
+.prize-money-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 13px;
+}
+
+.prize-money-label {
+  display: inline-block;
+  color: #dc2626;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 4px;
+}
+
+.prize-money-header h3 {
+  margin: 0;
+  color: #111827;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.prize-money-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+
+.prize-position {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 11px 7px;
+  background: #fafafa;
+  border: 1px solid #eeeeee;
+  border-radius: 9px;
+}
+
+.prize-rank {
+  color: #6b7280;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+}
+
+.prize-position strong {
+  color: #1f2937;
+  font-size: clamp(12px, 3.5vw, 16px);
+  font-weight: 800;
+  white-space: nowrap;
+}
+
+.prize-first {
+  grid-column: 1 / -1;
+  padding: 15px;
+  background: #fffafa;
+  border: 1px solid #fecaca;
+  border-left: 4px solid #dc2626;
+  border-radius: 9px;
+  box-shadow: 0 2px 8px rgba(220, 38, 38, 0.06);
+}
+
+.prize-first .prize-rank {
+  color: #b91c1c;
+  font-size: 10px;
+}
+
+.prize-first strong {
+  color: #b91c1c;
+  font-size: 27px;
+  font-weight: 900;
+  white-space: nowrap;
+}
+
+.prize-trophy {
+  color: #dc2626;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.prize-second {
+  border-bottom: 2px solid #9ca3af;
+}
+
+.prize-third {
+  border-bottom: 2px solid #d97706;
+}
+
+.prize-fourth {
+  border-bottom: 2px solid #dc2626;
+}
+
+@media (max-width: 380px) {
+  .tournament-prize-money {
+    padding: 12px;
+  }
+
+  .prize-position {
+    padding: 10px 5px;
+  }
+
+  .prize-position strong {
+    font-size: 12px;
+  }
+
+  .prize-first strong {
+    font-size: 24px;
   }
 }

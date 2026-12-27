@@ -272,36 +272,36 @@
           My Profile
         </button>
       </nav>
-     
-     <section id="seasonRegistrationBanner" class="season-registration-banner" style="display: none;">
-  <div class="season-banner-content">
-    <span class="season-banner-label">REGISTRATION OPEN</span>
-    <h3 id="seasonBannerTitle">Season Registration</h3>
-    <p id="seasonBannerCompetition"></p>
-    <div class="season-banner-details">
-      <span id="seasonBannerAmount"></span>
-      <span id="seasonBannerSpaces"></span>
-    </div>
-  </div>
-  <button type="button" onclick="handleSeasonBannerClick()">
-    REGISTER NOW →
-  </button>
-</section>
-
-<section id="createAccountBanner" class="create-account-banner" style="display: none;">
-  <div class="account-banner-content">
-    <span class="account-banner-label">JOIN GALATICO</span>
-    <h3>Don't just watch. Be part of Galatico!</h3>
-    <p>Create your free account today and become part of the Galatico eSports community.</p>
-  </div>
-  <button type="button" onclick="goToRegisterPage()">
-    CREATE ACCOUNT →
-  </button>
-</section> 
+      
+      <section id="seasonRegistrationBanner" class="season-registration-banner" style="display: none;">
+        <div class="season-banner-content">
+          <span class="season-banner-label">REGISTRATION OPEN</span>
+          <h3 id="seasonBannerTitle">Season Registration</h3>
+          <p id="seasonBannerCompetition"></p>
+          <div class="season-banner-details">
+            <span id="seasonBannerAmount"></span>
+            <span id="seasonBannerSpaces"></span>
+          </div>
+        </div>
+        <button type="button" onclick="handleSeasonBannerClick()">
+          REGISTER NOW →
+        </button>
+      </section>
+      
+      <section id="createAccountBanner" class="create-account-banner" style="display: none;">
+        <div class="account-banner-content">
+          <span class="account-banner-label">JOIN GALATICO</span>
+          <h3>Don't just watch. Be part of Galatico!</h3>
+          <p>Create your free account today and become part of the Galatico eSports community.</p>
+        </div>
+        <button type="button" onclick="goToRegisterPage()">
+          CREATE ACCOUNT →
+        </button>
+      </section>
       
       <div id="mySection">
         
-       
+        
         <div id="competitionList"></div>
         
       </div>
@@ -507,7 +507,7 @@
             <span>Compare Players</span>
           </button>
         </div>
-    
+        
         <div id="globalRankingsList"></div>
         
         <button type="button" id="globalRankingsSeeMore" onclick="loadMoreGlobalRankings()" style="display: none;">
@@ -740,13 +740,49 @@
       
       <section id="tablePage">
         
+           <div id="tournamentPrizeMoney" class="tournament-prize-money" style="display: none;">
+            <div class="prize-money-header">
+              <div>
+                <span class="prize-money-label">🏆 PRIZE POOL</span>
+                
+              </div>
+            </div>
+            
+            <div class="prize-money-grid">
+              <div class="prize-position prize-first">
+                <span class="prize-rank">1ST PLACE</span>
+                <strong id="prizeDisplayFirst">₦0</strong>
+                <span class="prize-trophy">🏆 Champion</span>
+              </div>
+              
+              <div class="prize-position prize-second">
+                <span class="prize-rank">2ND PLACE</span>
+                <strong id="prizeDisplaySecond">₦0</strong>
+              </div>
+              
+              <div class="prize-position prize-third">
+                <span class="prize-rank">3RD PLACE</span>
+                <strong id="prizeDisplayThird">₦0</strong>
+              </div>
+              
+              <div class="prize-position prize-fourth">
+                <span class="prize-rank">4TH PLACE</span>
+                <strong id="prizeDisplayFourth">₦0</strong>
+              </div>
+            </div>
+          </div>
+
         <div id="tableView">
           
+                 
           <div class="standings-filters">
             <button type="button" class="standings-filter active" data-table-filter="full">Full</button>
             <button type="button" class="standings-filter" data-table-filter="basic">Basic</button>
             <button type="button" class="standings-filter" data-table-filter="form">Form</button>
           </div>
+          
+          <div id="standingsLegend" class="standings-legend"></div>
+          
           
           <div class="table-wrapper">
             
@@ -1000,15 +1036,15 @@
             <h3>Knockout Stage </h3>
             
             <label for="tournamentStartFrom">
-               Start From
+              Start From
             </label>
             
             <select id="tournamentStartFrom" onchange="toggleGroupSettings()">
             
-               <option value="group" selected>
-                Group 
+              <option value="group" selected>
+                Group
               </option>
-      
+              
               <option value="32" selected>
                 Round of 32
               </option>
@@ -1204,6 +1240,7 @@
       
       
       <section class="page" id="fixturePage" style="display: none;">
+        <div id="tournamentMatchProgress" style="display:none;"></div>
         
         <div class="fixture-top-bar">
           <div id="submissionDeadlineCountdown"></div>
@@ -1212,21 +1249,21 @@
         </div>
         <div class="content">
           <div class="fixture-stage-filter" id="fixtureStageFilter">
-
-  <button type="button" data-stage="all" class="active">
-  Group Stage 
-  </button>
-
- 
-  <button type="button" data-stage="playoff">
-    Playoff
-  </button>
-
-  <button type="button" data-stage="knockout">
-    Knockout
-  </button>
-
-</div>
+            
+            <button type="button" data-stage="all" class="active">
+              Group Stage
+            </button>
+            
+            
+            <button type="button" data-stage="playoff">
+              Playoff
+            </button>
+            
+            <button type="button" data-stage="knockout">
+              Knockout
+            </button>
+            
+          </div>
           <div id="fixtureScreenshotArea">
             
             
@@ -1626,6 +1663,53 @@
             Friendly
           </option>
         </select>
+        
+        
+        <div class="tournament-prize-section">
+          <div class="tournament-prize-header">
+            <div>
+              <h4>Prize Money</h4>
+              <p>Configure rewards for tournament positions.</p>
+            </div>
+            
+            <label>
+              <input type="checkbox" id="prizeMoneyEnabled">
+              Enable
+            </label>
+          </div>
+          
+          <div id="prizeMoneyFields" style="display:none;">
+            <label for="prizeCurrency">Currency</label>
+            <select id="prizeCurrency">
+              <option value="NGN">NGN (₦)</option>
+              <option value="USD">USD ($)</option>
+              <option value="GBP">GBP (£)</option>
+              <option value="EUR">EUR (€)</option>
+            </select>
+            
+            <div class="prize-position-grid">
+              <div>
+                <label for="prizeFirst">1st Place</label>
+                <input type="number" id="prizeFirst" min="0" placeholder="0">
+              </div>
+              
+              <div>
+                <label for="prizeSecond">2nd Place</label>
+                <input type="number" id="prizeSecond" min="0" placeholder="0">
+              </div>
+              
+              <div>
+                <label for="prizeThird">3rd Place</label>
+                <input type="number" id="prizeThird" min="0" placeholder="0">
+              </div>
+              
+              <div>
+                <label for="prizeFourth">4th Place</label>
+                <input type="number" id="prizeFourth" min="0" placeholder="0">
+              </div>
+            </div>
+          </div>
+        </div>
         
         
         <div class="start-endDate">

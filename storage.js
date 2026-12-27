@@ -426,6 +426,7 @@ async function openTournament(
     }
     
     currentTournament = tournament;
+    renderTournamentPrizeMoney(currentTournament.prize_money);
     
     loadTournamentCompetitionLogo(tournament);
     
@@ -482,7 +483,17 @@ async function openTournament(
     if (tournamentSeason) tournamentSeason.textContent = season;
     
     goToTournamentPage();
-    
+    requestAnimationFrame(() => {
+  const main = document.querySelector("main");
+
+  if (main) {
+    main.scrollTo({
+      top: 0,
+      left: 0,
+      behavior: "instant"
+    });
+  }
+});
     await rebuildTableFromMatches();
     
   } catch (err) {
@@ -2070,6 +2081,22 @@ function editTournament(tournamentId) {
       );
     });
   
+ let prizeMoney =
+  tournament.prize_money ||
+  tournament.prizeMoney ||
+  null;
+
+if (typeof prizeMoney === "string") {
+  try {
+    prizeMoney = JSON.parse(prizeMoney || "null");
+  } catch {
+    prizeMoney = null;
+  }
+}
+
+setTournamentPrizeSettings(prizeMoney || {});
+
+
   if (modal) {
     modal.style.display = "block";
   }
@@ -2137,15 +2164,15 @@ async function saveInlineEdit(e) {
     }
     
     const changes = {
-      name,
-      format: formatInput.value,
-      season: seasonInput.value.trim(),
-      seasonStatus: seasonStatusInput.value,
-      startDate: startDateInput.value,
-      endDate: endDateInput.value,
-      matchDays
-    };
-    
+  name,
+  format: formatInput.value,
+  season: seasonInput.value.trim(),
+  seasonStatus: seasonStatusInput.value,
+  startDate: startDateInput.value,
+  endDate: endDateInput.value,
+  matchDays,
+  prize_money: getTournamentPrizeSettings()
+};    
     if (tournamentImage) {
       changes.tournamentImage =
         tournamentImage;
@@ -2232,6 +2259,149 @@ async function saveInlineEdit(e) {
     
   }
 }
+
+function togglePrizeMoneyFields() {
+  const enabled =
+    document.getElementById("prizeMoneyEnabled")?.checked;
+
+  const fields =
+    document.getElementById("prizeMoneyFields");
+
+  if (fields) {
+    fields.style.display = enabled ? "block" : "none";
+  }
+}
+
+function getTournamentPrizeSettings() {
+  return {
+    enabled:
+      document.getElementById("prizeMoneyEnabled").checked,
+    currency:
+      document.getElementById("prizeCurrency").value,
+    positions: {
+      1: Number(document.getElementById("prizeFirst").value || 0),
+      2: Number(document.getElementById("prizeSecond").value || 0),
+      3: Number(document.getElementById("prizeThird").value || 0),
+      4: Number(document.getElementById("prizeFourth").value || 0)
+    }
+  };
+}
+
+function setTournamentPrizeSettings(prizes = {}) {
+  const enabledInput =
+    document.getElementById("prizeMoneyEnabled");
+
+  const currencyInput =
+    document.getElementById("prizeCurrency");
+
+  if (enabledInput) {
+    enabledInput.checked = prizes.enabled === true;
+  }
+
+  if (currencyInput) {
+    currencyInput.value = prizes.currency || "NGN";
+  }
+
+  document.getElementById("prizeFirst").value =
+    prizes.positions?.[1] ?? "";
+
+  document.getElementById("prizeSecond").value =
+    prizes.positions?.[2] ?? "";
+
+  document.getElementById("prizeThird").value =
+    prizes.positions?.[3] ?? "";
+
+  document.getElementById("prizeFourth").value =
+    prizes.positions?.[4] ?? "";
+
+  togglePrizeMoneyFields();
+}
+
+function renderTournamentPrizeMoney(prizeMoney) {
+  const container =
+    document.getElementById("tournamentPrizeMoney");
+
+  if (!container) return;
+
+  if (typeof prizeMoney === "string") {
+    try {
+      prizeMoney = JSON.parse(prizeMoney);
+    } catch {
+      prizeMoney = null;
+    }
+  }
+
+  const positions = prizeMoney?.positions || {};
+  const enabled = prizeMoney?.enabled === true;
+  const currency = prizeMoney?.currency || "NGN";
+
+  const currencySymbols = {
+    NGN: "₦",
+    USD: "$",
+    GBP: "£",
+    EUR: "€"
+  };
+
+  const symbol =
+    currencySymbols[currency] || `${currency} `;
+
+  const prizes = [
+    {
+      position: 1,
+      id: "prizeDisplayFirst"
+    },
+    {
+      position: 2,
+      id: "prizeDisplaySecond"
+    },
+    {
+      position: 3,
+      id: "prizeDisplayThird"
+    },
+    {
+      position: 4,
+      id: "prizeDisplayFourth"
+    }
+  ];
+
+  let hasPrize = false;
+
+  prizes.forEach(prize => {
+    const amount =
+      Number(positions[prize.position] || 0);
+
+    const element =
+      document.getElementById(prize.id);
+
+    if (!element) return;
+
+    const card =
+      element.closest(".prize-position");
+
+    if (enabled && Number.isFinite(amount) && amount > 0) {
+      hasPrize = true;
+
+      element.textContent =
+        symbol + amount.toLocaleString();
+
+      if (card) {
+        card.style.display = "";
+      }
+    } else {
+      if (card) {
+        card.style.display = "none";
+      }
+    }
+  });
+
+  container.style.display =
+    enabled && hasPrize ? "block" : "none";
+}
+document.getElementById("prizeMoneyEnabled")?.addEventListener(
+  "change",
+  togglePrizeMoneyFields
+);
+
 
 async function tournamentCreator() {
   const input = document.getElementById("tournamentNameInput");
