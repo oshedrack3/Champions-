@@ -1257,7 +1257,7 @@
         
         <div class="fixture-top-bar">
           <div id="submissionDeadlineCountdown"></div>
-          <input type="text" id="fixtureSearchInput" placeholder="Search team..." oninput="renderFixtures()" />
+          <input type="text" id="fixtureSearchInput" placeholder="Search teams..." oninput="renderFixtures()" />
           
         </div>
         <div class="content">
@@ -1629,205 +1629,187 @@
   
   
   
-  <div id="createTour" class="modal-overlay" style="display:none">
-    
-    <div class="tourCreatorSection">
-      
-      <div class="create-tournament">
-        
-        <h2 id="tournamentModalTitle">
-          Create New Tournament
-        </h2>
-        
-        <div class="form-group tournament-image-group">
-          
-          <label for="tournamentImageInput">
-            Choose Tournament Image
-          </label>
-          
+ 
+<div id="createTour" class="tour-modal" style="display:none">
+
+  <div class="tourCreatorSection">
+
+    <div class="create-tournament">
+
+      <div class="tour-modal-header">
+        <div>
+          <span class="tour-modal-eyebrow">TOURNAMENT MANAGEMENT</span>
+          <h2 id="tournamentModalTitle">Create New Tournament</h2>
+          <p>Configure your tournament details and rewards.</p>
+        </div>
+
+        <button type="button" class="tour-header-close" onclick="hideCreateTournament()">
+          &times;
+        </button>
+      </div>
+
+      <div class="tour-modal-body">
+
+        <div class="tour-image-row">
+
           <div class="tournament-image-picker" onclick="document.getElementById('tournamentImageInput').click()">
             <img id="tournamentImagePreview" src="images/default-tournament.png" alt="Tournament Image">
-            
             <div class="image-overlay">
               <i class="fas fa-camera"></i>
             </div>
           </div>
-          
-          <input type="file" id="tournamentImageInput" accept="image/*" hidden onchange="previewTournamentImage(event)">
-          
-        </div>
-        
-        
-        <label>Tournament Name</label>
-        
-        <input type="text" id="tournamentNameInput" placeholder="Tournament name">
-        
-        
-        <label>Format</label>
-        
-        <select id="tournamentFormatInput">
-          <option value="league">
-            Round Robin (League)
-          </option>
-          <option value="cup">
-            Cup
-          </option>
-          <option value="friendly">
-            Friendly
-          </option>
-        </select>
-        
-        
-        <div class="tournament-prize-section">
-          <div class="tournament-prize-header">
-            <div>
-              <h4>Prize Money</h4>
-              <p>Configure rewards for tournament positions.</p>
-            </div>
-            
-            <label>
-              <input type="checkbox" id="prizeMoneyEnabled">
-              Enable
+
+          <div class="tour-image-info">
+            <strong>Tournament image</strong>
+            <span>Choose a cover image for your tournament.</span>
+            <label for="tournamentImageInput" class="tour-image-button">
+              <i class="fas fa-upload"></i> Upload image
             </label>
           </div>
-          
-          <div id="prizeMoneyFields" style="display:none;">
-            <label for="prizeCurrency">Currency</label>
-            <select id="prizeCurrency">
-              <option value="NGN">NGN (₦)</option>
-              <option value="USD">USD ($)</option>
-              <option value="GBP">GBP (£)</option>
-              <option value="EUR">EUR (€)</option>
+
+          <input type="file" id="tournamentImageInput" accept="image/*" hidden onchange="previewTournamentImage(event)">
+
+        </div>
+
+        <div class="tour-form-grid">
+
+          <div class="tour-field tour-full">
+            <label for="tournamentNameInput">Tournament name</label>
+            <input type="text" id="tournamentNameInput" placeholder="Enter tournament name">
+          </div>
+
+          <div class="tour-field">
+            <label for="tournamentFormatInput">Tournament format</label>
+            <select id="tournamentFormatInput">
+              <option value="league">Round Robin (League)</option>
+              <option value="cup">Cup</option>
+              <option value="friendly">Friendly</option>
             </select>
-            
+          </div>
+
+          <div class="tour-field">
+            <label for="seasonInput">Season</label>
+            <input type="text" id="seasonInput" placeholder="e.g. 2026/2027 Season">
+          </div>
+
+          <div class="tour-field">
+            <label for="seasonStatusInput">Season status</label>
+            <select id="seasonStatusInput">
+              <option value="scheduled" selected>Scheduled</option>
+              <option value="upcoming">Upcoming</option>
+              <option value="active">Active</option>
+              <option value="completed">Completed</option>
+            </select>
+          </div>
+
+          <div class="tour-field">
+            <label for="tournamentStartDate">First match date</label>
+            <input type="date" id="tournamentStartDate">
+          </div>
+
+          <div class="tour-field">
+            <label for="tournamentEndDate">Last match date</label>
+            <input type="date" id="tournamentEndDate">
+          </div>
+
+        </div>
+
+        <div class="tour-section-card">
+
+          <div class="tour-section-heading">
+            <div>
+              <strong>Prize money</strong>
+              <span>Configure rewards for tournament positions.</span>
+            </div>
+
+            <label class="tour-toggle">
+              <input type="checkbox" id="prizeMoneyEnabled">
+              <span class="tour-toggle-track"></span>
+              <span>Enable</span>
+            </label>
+          </div>
+
+          <div id="prizeMoneyFields" style="display:none;">
+
+            <div class="tour-field">
+              <label for="prizeCurrency">Currency</label>
+              <select id="prizeCurrency">
+                <option value="NGN">NGN (₦)</option>
+                <option value="USD">USD ($)</option>
+                <option value="GBP">GBP (£)</option>
+                <option value="EUR">EUR (€)</option>
+              </select>
+            </div>
+
             <div class="prize-position-grid">
-              <div>
+
+              <div class="tour-field">
                 <label for="prizeFirst">1st Place</label>
                 <input type="number" id="prizeFirst" min="0" placeholder="0">
               </div>
-              
-              <div>
+
+              <div class="tour-field">
                 <label for="prizeSecond">2nd Place</label>
                 <input type="number" id="prizeSecond" min="0" placeholder="0">
               </div>
-              
-              <div>
+
+              <div class="tour-field">
                 <label for="prizeThird">3rd Place</label>
                 <input type="number" id="prizeThird" min="0" placeholder="0">
               </div>
-              
-              <div>
+
+              <div class="tour-field">
                 <label for="prizeFourth">4th Place</label>
                 <input type="number" id="prizeFourth" min="0" placeholder="0">
               </div>
+
             </div>
           </div>
+
         </div>
-        
-        
-        <div class="start-endDate">
-          
-          <label>Season</label>
-          
-          <input type="text" id="seasonInput" placeholder="e.g. 2026/2027 Season">
-          
-          
-          <label>Season Status</label>
-          
-          <select id="seasonStatusInput">
-            <option value="scheduled" selected>
-              Scheduled
-            </option>
-            <option value="upcoming">
-              Upcoming
-            </option>
-            <option value="active">
-              Active
-            </option>
-            <option value="completed">
-              Completed
-            </option>
-          </select>
-          
-          
-          <label>
-            Select Start Date (First Match Date)
-          </label>
-          
-          <input type="date" id="tournamentStartDate">
-          
-          
-          <label>
-            Select End Date (Last Match Date)
-          </label>
-          
-          <input type="date" id="tournamentEndDate">
-          
-        </div>
-        
-        
-        <div class="matchdaySelectsection">
-          
-          <label>
-            Select Match Days
-            (Days of the Weeks that Matches will Played)
-          </label>
-          
-          <div id="matchDaysSelector">
-            
-            <label>
-              <input type="checkbox" value="1">
-              Mon
-            </label>
-            
-            <label>
-              <input type="checkbox" value="2">
-              Tue
-            </label>
-            
-            <label>
-              <input type="checkbox" value="3">
-              Wed
-            </label>
-            
-            <label>
-              <input type="checkbox" value="4">
-              Thu
-            </label>
-            
-            <label>
-              <input type="checkbox" value="5">
-              Fri
-            </label>
-            
-            <label>
-              <input type="checkbox" value="6">
-              Sat
-            </label>
-            
-            <label>
-              <input type="checkbox" value="0">
-              Sun
-            </label>
-            
+
+        <div class="tour-section-card">
+
+          <div class="tour-section-heading">
+            <div>
+              <strong>Match days</strong>
+              <span>Select the days when matches will be played.</span>
+            </div>
           </div>
-          
+
+          <div id="matchDaysSelector">
+
+            <label><input type="checkbox" value="1"><span>Mon</span></label>
+            <label><input type="checkbox" value="2"><span>Tue</span></label>
+            <label><input type="checkbox" value="3"><span>Wed</span></label>
+            <label><input type="checkbox" value="4"><span>Thu</span></label>
+            <label><input type="checkbox" value="5"><span>Fri</span></label>
+            <label><input type="checkbox" value="6"><span>Sat</span></label>
+            <label><input type="checkbox" value="0"><span>Sun</span></label>
+
+          </div>
+
         </div>
-        
-        
-        <button id="tournamentModalSubmitBtn" class="btn-create" onclick="tournamentCreator()">
-          Create
-        </button>
-        
-        <button class="btn-close" onclick="hideCreateTournament()">
-          Close
-        </button>
-        
+
       </div>
-      
+
+      <div class="tour-modal-footer">
+
+        <button type="button" class="btn-close" onclick="hideCreateTournament()">
+          Cancel
+        </button>
+
+        <button type="button" id="tournamentModalSubmitBtn" class="btn-create" onclick="tournamentCreator()">
+          Create Tournament
+        </button>
+
+      </div>
+
     </div>
-    
+
   </div>
+
+</div>
   
   
   
