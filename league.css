@@ -1895,6 +1895,18 @@
   filter: grayscale(0.35);
 }
 
+.bracket-pending-dot {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f59e0b;
+  box-shadow: 0 0 0 2px #fff;
+  z-index: 4;
+  pointer-events: none;
+}
 
 
 

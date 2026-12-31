@@ -740,44 +740,57 @@
       
       <section id="tablePage">
         
-           <div id="tournamentPrizeMoney" class="tournament-prize-money" style="display: none;">
-            <div class="prize-money-header">
-              <div>
-                <span class="prize-money-label">🏆 PRIZE POOL</span>
-                
-              </div>
+        <div id="joinTournamentBanner" class="join-tournament-banner" style="display: none ;">
+          <div class="join-tournament-banner-content">
+            <div class="join-tournament-banner-text">
+              <h3>You're all set!</h3>
+              <p>Your season registration payment has been confirmed. You can now proceed to join the tournament.</p>
             </div>
             
-            <div class="prize-money-grid">
-              <div class="prize-position prize-first">
-                <span class="prize-rank">1ST PLACE</span>
-                <strong id="prizeDisplayFirst">₦0</strong>
-                <span class="prize-trophy">🏆 Champion</span>
-              </div>
+            <button type="button" onclick="joinTournament()">
+              Join Tournament
+            </button>
+          </div>
+        </div>
+        
+        <div id="tournamentPrizeMoney" class="tournament-prize-money" style="display: none;">
+          <div class="prize-money-header">
+            <div>
+              <span class="prize-money-label">🏆 PRIZE POOL</span>
               
-              <div class="prize-position prize-second">
-                <span class="prize-rank">2ND PLACE</span>
-                <strong id="prizeDisplaySecond">₦0</strong>
-              </div>
-              
-              <div class="prize-position prize-third">
-                <span class="prize-rank">3RD PLACE</span>
-                <strong id="prizeDisplayThird">₦0</strong>
-              </div>
-              
-              <div class="prize-position prize-fourth">
-                <span class="prize-rank">4TH PLACE</span>
-                <strong id="prizeDisplayFourth">₦0</strong>
-              </div>
             </div>
           </div>
-
+          
+          <div class="prize-money-grid">
+            <div class="prize-position prize-first">
+              <span class="prize-rank">1ST PLACE</span>
+              <strong id="prizeDisplayFirst">₦0</strong>
+              <span class="prize-trophy">🏆 Champion</span>
+            </div>
+            
+            <div class="prize-position prize-second">
+              <span class="prize-rank">2ND PLACE</span>
+              <strong id="prizeDisplaySecond">₦0</strong>
+            </div>
+            
+            <div class="prize-position prize-third">
+              <span class="prize-rank">3RD PLACE</span>
+              <strong id="prizeDisplayThird">₦0</strong>
+            </div>
+            
+            <div class="prize-position prize-fourth">
+              <span class="prize-rank">4TH PLACE</span>
+              <strong id="prizeDisplayFourth">₦0</strong>
+            </div>
+          </div>
+        </div>
+        
         <div id="tableView">
           
-                 
+          
           <div class="standings-filters">
-            <button type="button" class="standings-filter active" data-table-filter="full">Full</button>
-            <button type="button" class="standings-filter" data-table-filter="basic">Basic</button>
+            <button type="button" class="standings-filter" data-table-filter="full">Full</button>
+            <button type="button" class="standings-filter active" data-table-filter="basic">Basic</button>
             <button type="button" class="standings-filter" data-table-filter="form">Form</button>
           </div>
           
@@ -3249,7 +3262,20 @@
     </div>
   </div>
   
-  
+  <div id="authorizationModal" class="authorization-modal" style="display: none;">
+    <div class="authorization-modal-content">
+      <h3>Admin Key Required</h3>
+      
+      <p>Please enter the correct admin Key to continue.</p>
+      
+      <input type="password" id="authorizationKeyInput" placeholder="Enter admin key" autocomplete="off">
+      
+      <div class="authorization-modal-actions">
+        <button type="button" onclick="closeAuthorizationModal()">Cancel</button>
+        <button type="button" onclick="confirmAuthorization()">Okay</button>
+      </div>
+    </div>
+  </div>
   
   
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>

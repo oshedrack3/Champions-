@@ -1,130 +1,109 @@
 function toggleScreenshotMode() {
   document.querySelector('.table-wrapper').classList.toggle('screenshot-mode');
 }
+
+
+
+
+
+
+
 async function generateFixtures(rounds) {
-  const tournament =
-    getCurrentTournament();
-  
+  const tournament = getCurrentTournament();
+
   if (!tournament) {
-    showAlert(
-      "No tournament selected"
-    );
+    showAlert("No tournament selected");
     return;
   }
-  
-  const user =
-    getCurrentUser();
-  
-  if (
-    !user ||
-    user.role !== "admin"
-  ) {
-    showAlert(
-      "Access denied"
-    );
+
+  const user = getCurrentUser();
+
+  if (!user || user.role !== "admin") {
+    showAlert("Access denied");
     return;
   }
-  
-  const confirmed =
-    await showConfirmModal(
-      "Existing fixtures will be replaced. Continue?",
-      "Generate",
-      "Cancel"
-    );
-  
+
+  const confirmed = await showConfirmModal(
+    "Existing fixtures will be replaced. Continue?",
+    "Generate",
+    "Cancel"
+  );
+
   if (!confirmed) return;
-  
-  showLoader();
-  
-  try {
-    const token =
-      getToken();
-    
-    const res =
-      await fetch(
+
+  openAuthorizationModal(async key => {
+    showLoader();
+
+    try {
+      const token = getToken();
+
+      const res = await fetch(
         `${API}/tournaments/${tournament.id}/generate-fixtures`,
         {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            Authorization: token
+            "Authorization": token,
+            "X-Admin-Authorization-Key": key
           },
           body: JSON.stringify({
             rounds: Number(rounds || 1)
           })
         }
       );
-    
-    const result =
-      await res.json();
-    
-    if (
-      !res.ok ||
-      !result.success
-    ) {
-      throw new Error(
-        result.message ||
-        "Failed to generate fixtures"
-      );
-    }
-    
-    const newMatches =
-      result.matches || [];
-    
-    fixtures =
-      await buildFixturesFromMatches(
+
+      const result = await res.json();
+
+      if (!res.ok || !result.success) {
+        throw new Error(
+          result.message || "Failed to generate fixtures"
+        );
+      }
+
+      const newMatches = result.matches || [];
+
+      fixtures = await buildFixturesFromMatches(
         newMatches,
         tournament.id
       );
-    
-    fixturesLoaded =
-      true;
-    
-    fixturesTournamentId =
-      tournament.id;
-    
-    currentTournament = {
-      ...tournament,
-      matches: newMatches
-    };
-    
-    const cached =
-      myTournaments.find(
-        t =>
-        String(t.id) ===
-        String(tournament.id)
+
+      fixturesLoaded = true;
+      fixturesTournamentId = tournament.id;
+
+      currentTournament = {
+        ...tournament,
+        matches: newMatches
+      };
+
+      const cached = myTournaments.find(
+        t => String(t.id) === String(tournament.id)
       );
-    
-    if (cached) {
-      cached.matches =
-        newMatches;
+
+      if (cached) {
+        cached.matches = newMatches;
+      }
+
+      setCurrentTournament(currentTournament);
+
+      setCurrentRound(1);
+
+      await renderFixtures();
+
+      await rebuildTableFromMatches();
+
+    } catch (err) {
+      console.error("[generateFixtures]", err);
+
+      showAlert(
+        err.message || "Failed to generate fixtures"
+      );
+
+    } finally {
+      hideLoader();
     }
-    
-    setCurrentTournament(
-      currentTournament
-    );
-    
-    setCurrentRound(1);
-    
-    await renderFixtures();
-    
-    await rebuildTableFromMatches();
-    
-  } catch (err) {
-    console.error(
-      "[generateFixtures]",
-      err
-    );
-    
-    showAlert(
-      err.message ||
-      "Failed to generate fixtures"
-    );
-    
-  } finally {
-    hideLoader();
-  }
+  });
 }
+
 
 
 async function shareFixtures() {

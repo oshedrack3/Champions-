@@ -529,7 +529,7 @@ const menuConfig = {
     {
       label: "Join Tournament",
       action: "joinTour",
-      roles: ["admin", "player"]
+      roles: ["admin"]
     },
     {
       label: "View Rules and Regulations",
@@ -583,7 +583,7 @@ const menuConfig = {
 
   league: [
     {
-      label: "Edit or Delete Team",
+      label: "Remove Player",
       action: "deleteTeam",
       roles: ["admin"]
     }
@@ -2074,3 +2074,41 @@ function openTeamForEditing(teamId) {
 
 window.openEditTeam = openEditTeam;
 
+
+
+
+let authorizationCallback = null;
+
+function openAuthorizationModal(callback) {
+  authorizationCallback = callback;
+
+  document.getElementById("authorizationKeyInput").value = "";
+
+  document.getElementById("authorizationModal").style.display = "flex";
+}
+
+function closeAuthorizationModal() {
+  document.getElementById("authorizationModal").style.display = "none";
+
+  document.getElementById("authorizationKeyInput").value = "";
+
+  authorizationCallback = null;
+}
+
+async function confirmAuthorization() {
+  const key = document.getElementById("authorizationKeyInput").value.trim();
+
+  if (!key) {
+    alert("Please enter the admin key.");
+    return;
+  }
+
+  if (typeof authorizationCallback !== "function") return;
+
+  try {
+    await authorizationCallback(key);
+    closeAuthorizationModal();
+  } catch (error) {
+    alert(error.message || "Authorization failed.");
+  }
+}

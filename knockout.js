@@ -6713,6 +6713,17 @@ function createBracketMatchCard(
   awayTeam.appendChild(awayPlaceholder);
   
   card.append(homeTeam, awayTeam);
+  
+  if (
+  leg1?.submission_status === "pending" ||
+  leg2?.submission_status === "pending" ||
+  match?.submission_status === "pending"
+) {
+  const dot = document.createElement("span");
+  dot.className = "bracket-pending-dot";
+  card.appendChild(dot);
+}
+
   const loserTeamId = getKnockoutLoserTeamId(
   leg1,
   leg2,

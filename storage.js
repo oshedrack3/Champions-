@@ -395,8 +395,7 @@ async function openTournament(
   options = {}
 ) {
   showLoader();
-  
-  try {
+    try {
     const tournament =
       suppliedTournament || await getTournament(id);
     
@@ -426,6 +425,7 @@ async function openTournament(
     }
     
     currentTournament = tournament;
+    await renderJoinTournamentBanner(currentTournament);
     renderTournamentPrizeMoney(currentTournament.prize_money);
     
     loadTournamentCompetitionLogo(tournament);
@@ -503,6 +503,55 @@ async function openTournament(
   } finally {
     hideLoader();
   }
+}
+
+async function renderJoinTournamentBanner(tournament) {
+  const banner = document.getElementById("joinTournamentBanner");
+
+  if (!banner) return;
+
+  banner.style.display = "none";
+
+  const user = getCurrentUser();
+  const userId = user?.uid || user?.id;
+
+  if (
+    !tournament ||
+    !userId ||
+    tournament.registration_status !== "open"
+  ) {
+    return;
+  }
+
+  const isTournamentPlayer = tournament.tournament_players?.some(
+    player =>
+      String(player.user_id) === String(userId) &&
+      player.status === "accepted"
+  );
+
+  if (isTournamentPlayer) return;
+
+  try {
+    await loadSeasonRegistrationData();
+
+    const hasPaidForSeason = registrations.some(
+      registration =>
+        String(registration.tournament_id) === String(tournament.id) &&
+        registration.payment_status === "paid"
+    );
+
+    if (hasPaidForSeason) {
+      banner.style.display = "block";
+    }
+  } catch (error) {
+    console.error("Join tournament banner error:", error);
+    banner.style.display = "none";
+  }
+}
+
+function clearPreviousTournamentView() {
+  document.getElementById("tableBody").innerHTML = "";
+  document.getElementById("fixtureList").innerHTML = "";
 }
 
 async function testMyLiveBroadcast(broadcastId) {
@@ -1916,7 +1965,7 @@ function populateCompetitionTournamentSelector(selectedId) {
 async function openCompetition(id) {
   try {
     pageOrigin = "MyComp";
-    
+    clearPreviousTournamentView();
     setSelectedCompetition(id);
     
     currentCompetition = myCompetitions.find(
@@ -2923,23 +2972,10 @@ async function setMatchResult(
       tournament.id
     );
     
-    if (
-      tournament.type === "cup" ||
-      tournament.format === "cup"
-    ) {
-      await renderCupFixtures();
-      await renderCupTables();
-      
-      if (
-        typeof renderFullBracket ===
-        "function"
-      ) {
-        await renderFullBracket();
-      }
-    } else {
+  
       renderFixtures();
       renderTable(table);
-    }
+    
     
     if (
       typeof renderRecords ===
@@ -5567,138 +5603,96 @@ function deleteTournamentInfo() {
 }
 
 async function deleteTournament(id) {
-  const tournament =
-    myTournaments.find(
-      t =>
-      String(t.id) ===
-      String(id)
-    );
-  
-  const confirmed =
-    await showConfirmModal(
-      `Delete "${tournament?.name || "this tournament"}" permanently? This cannot be undone.`,
-      "Yes",
-      "No"
-    );
-  
-  if (!confirmed) {
-    return;
-  }
-  
-  showLoader();
-  
-  try {
-    await removeTournament(id);
-    
-    await renderTournamentList();
-    
-    showActionModal(
-      "❌ Tournament Deleted",
-      "delete"
-    );
-    
-  } catch (err) {
-    console.error(
-      "Failed to delete tournament:",
-      err
-    );
-    
-    showAlert(
-      err?.message ||
-      "Failed to delete tournament."
-    );
-    
-  } finally {
-    hideLoader();
-  }
+  const tournament = myTournaments.find(
+    t => String(t.id) === String(id)
+  );
+
+  const confirmed = await showConfirmModal(
+    `Delete "${tournament?.name || "this tournament"}" permanently? This cannot be undone.`,
+    "Yes",
+    "No"
+  );
+
+  if (!confirmed) return;
+
+  openAuthorizationModal(async key => {
+    showLoader();
+
+    try {
+      await removeTournament(id, key);
+
+      await renderTournamentList();
+
+      showActionModal(
+        "❌ Tournament Deleted",
+        "delete"
+      );
+    } catch (err) {
+      console.error("Failed to delete tournament:", err);
+      throw err;
+    } finally {
+      hideLoader();
+    }
+  });
 }
 
+async function removeTournament(id, key) {
+  const idStr = String(id).trim();
 
-async function removeTournament(id) {
-  const idStr =
-    String(id).trim();
-  
   try {
-    const token =
-      getToken();
-    
+    const token = getToken();
+
     if (!token) {
-      throw new Error(
-        "You are not logged in."
-      );
+      showAlert("You are not logged in.");
     }
-    
-    const res =
-      await apiRequest(
-        `${API}/tournaments/${encodeURIComponent(idStr)}`,
-        {
-          method: "DELETE",
-          headers: {
-            Authorization: token
-          }
-        },
-        () =>
-        removeTournament(id)
-      );
-    
+
+    const res = await apiRequest(
+      `${API}/tournaments/${encodeURIComponent(idStr)}`,
+      {
+        method: "DELETE",
+        headers: {
+          Authorization: token,
+          "X-Admin-Delete-Key": key
+        }
+      },
+      () => removeTournament(id, key)
+    );
+
     if (!res) {
-      throw new Error(
-        "No response from server."
-      );
+      showAlert("No response from server.");
     }
-    
-    const responseText =
-      await res.text();
-    
+
+    const responseText = await res.text();
+
     let result;
-    
+
     try {
-      result =
-        JSON.parse(responseText);
+      result = JSON.parse(responseText);
     } catch {
-      throw new Error(
-        `Server returned invalid JSON. HTTP ${res.status}`
-      );
+      throw new Error(`Server returned invalid JSON. HTTP ${res.status}`);
     }
-    
-    if (
-      !res.ok ||
-      !result.success
-    ) {
-      throw new Error(
-        result.message ||
-        "Failed to delete tournament."
-      );
+
+    if (!res.ok || !result.success) {
+      showAlert(result.message || "Failed to delete tournament.");
     }
-    
-    myTournaments =
-      myTournaments.filter(
-        t =>
-        String(t.id) !==
-        idStr
-      );
-    
+
+    myTournaments = myTournaments.filter(
+      t => String(t.id) !== idStr
+    );
+
     if (
       currentTournament &&
-      String(
-        currentTournament.id
-      ) === idStr
+      String(currentTournament.id) === idStr
     ) {
       currentTournament = null;
     }
-    
+
     return result;
-    
   } catch (err) {
-    console.error(
-      "Failed to delete tournament:",
-      err
-    );
-    
+    console.error("Failed to delete tournament:", err);
     throw err;
   }
 }
-
 
 
 function showTournamentRulesModal(
